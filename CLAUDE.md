@@ -9,9 +9,11 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 
 ## Current status (2026-12-22)
 - Design and spec: approved by the user. Name: approved.
-- Build plan: written. The user hasn't yet reviewed it or chosen how to run it.
-- Nothing is installed, no code exists, and git isn't initialised.
-- **Next step:** get the user's go-ahead on the plan, then start Milestone 1, Task 1.
+- Build plan: approved by the user. Tasks run one after another in the main session.
+- Milestone 1, Tasks 1–4: done and committed. The tools are in `D:\Android`; all 10 unit tests pass and the debug APK builds.
+- Nothing has been tested on the phone yet, so mocking and settings control are still unproven.
+- **Next step:** Milestone 1, Task 5 (phone tests). The user must be present with the phone.
+- Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 
 Update this section whenever a task or milestone finishes.
 
