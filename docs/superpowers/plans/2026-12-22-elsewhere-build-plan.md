@@ -612,7 +612,7 @@ class MockEngine(context: Context) {
         providers.filterNot(failures::containsKey).forEach { name ->
             attempt(name) { manager.setTestProviderLocation(name, location(name, point)) }
         }
-        if (GOOGLE !in failures) attempt(GOOGLE) {
+        if (!failures.containsKey(GOOGLE)) attempt(GOOGLE) {
             google.setMockLocation(location(LocationManager.GPS_PROVIDER, point))
                 .addOnFailureListener { fail(GOOGLE, it) }
         }
