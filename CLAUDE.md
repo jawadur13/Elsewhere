@@ -15,14 +15,15 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 - Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone. Map and search are still Milestone 2.
 - Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
 - **Next step:** finish the Task 5 tests with the user, then review the Milestone 1 findings.
-- Installing: use `adb install -r --user 0`. Without `--user 0` the app also lands in the user's Island profile. Uninstalling deletes saved places and the ADB permissions, so back them up first.
+- Installing: use `adb install -r --user 0`. Without `--user 0` the app is also installed in the phone's other profiles. Uninstalling deletes saved places and the ADB permissions, so back them up first.
 - Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 
 Update this section whenever a task or milestone finishes.
 
 ## Rules
 - Never create artifacts or send anything off the user's PC until they say so. Show designs and documents as local files.
-- GitHub: the user asked for a private repository, https://github.com/jawadur13/Elsewhere (remote `origin`). Keep it private, and push only when the user asks.
+- GitHub: https://github.com/jawadur13/Elsewhere (remote `origin`) is **public**, at the user's request. Push or publish a release only when the user asks, and check for personal details first.
+- Releases: attach the APK as `Elsewhere.apk`, because the README download link depends on that name. Update the version in the README too.
 - Tell the user before large downloads or installs. Tools go in `D:\Android`, not the user folder, because its path contains spaces.
 - No Android Studio or emulator. Test on the user's phone over USB.
 - Don't add mock-detection bypass, VPN, or IP features.
