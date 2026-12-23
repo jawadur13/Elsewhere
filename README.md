@@ -58,6 +58,8 @@ You need JDK 17 and Android SDK platform 35.
 
 On Windows, use `.\gradlew.bat`. The APK is written to `app/build/outputs/apk/debug/`.
 
-## Fonts
+## Licence
 
-Gabarito and Figtree, both under the SIL Open Font License. The licence texts are in [docs/licenses](docs/licenses).
+Elsewhere is open source under the [MIT License](LICENSE).
+
+The Gabarito and Figtree fonts keep their own licence, the SIL Open Font License. The texts are in [docs/licenses](docs/licenses).
