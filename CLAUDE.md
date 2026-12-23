@@ -22,6 +22,7 @@ Update this section whenever a task or milestone finishes.
 
 ## Rules
 - Never create artifacts or send anything off the user's PC until they say so. Show designs and documents as local files.
+- GitHub: the user asked for a private repository, https://github.com/jawadur13/Elsewhere (remote `origin`). Keep it private, and push only when the user asks.
 - Tell the user before large downloads or installs. Tools go in `D:\Android`, not the user folder, because its path contains spaces.
 - No Android Studio or emulator. Test on the user's phone over USB.
 - Don't add mock-detection bypass, VPN, or IP features.
