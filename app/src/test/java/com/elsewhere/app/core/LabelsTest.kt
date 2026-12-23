@@ -46,6 +46,13 @@ class LabelsTest {
         assertEquals("Around sunset there now", skyLine(paris.point, null, Instant.parse("2026-12-23T16:00:00Z"), false))
     }
 
+    @Test fun saysHowExactTheFoundLocationIs() {
+        assertEquals("Found, exact to about 12 m", accuracyNote(12.4f))
+        assertEquals("Found, exact to about 100 m", accuracyNote(100f))
+        assertEquals("Only exact to about 850 m. For a closer fix, try again near a window.", accuracyNote(850f))
+        assertEquals("Only exact to about 2 km. For a closer fix, try again near a window.", accuracyNote(1_800f))
+    }
+
     @Test fun runningTime() {
         assertEquals("On", runningLabel(59_000))
         assertEquals("On, 12 min", runningLabel(12 * 60_000L))

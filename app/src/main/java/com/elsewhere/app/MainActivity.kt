@@ -21,7 +21,9 @@ import com.elsewhere.app.core.SavedPlace
 import com.elsewhere.app.mock.MockEngine
 import com.elsewhere.app.mock.MockService
 import com.elsewhere.app.mock.SessionState
+import com.elsewhere.app.places.Located
 import com.elsewhere.app.places.SavedPlacesStore
+import com.elsewhere.app.places.findRealLocation
 import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.settings.createSettingsController
 import com.elsewhere.app.ui.HomeScreen
@@ -51,6 +53,7 @@ class MainActivity : ComponentActivity() {
                 notice = notice(session),
                 saved = saved,
                 onSavedChange = { saved = it; store.save(it) },
+                locate = ::locate,
                 onStart = ::start,
                 onStop = { MockService.stop(this) },
                 onOpenLocationSettings = ::openLocationSettings,
@@ -70,6 +73,14 @@ class MainActivity : ComponentActivity() {
             Block.NOT_MOCK_APP -> Unit
             null -> MockService.start(this, point, stableMode)
         }
+    }
+
+    private suspend fun locate(): Located {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions()
+            return Located.Problem.NO_PERMISSION
+        }
+        return findRealLocation(this)
     }
 
     private fun findBlock(): Block? {

@@ -3,6 +3,8 @@ package com.elsewhere.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -73,21 +75,46 @@ fun SaveButton(saved: Boolean, enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Saved places first, then the built-in cities that aren't saved. */
+/** Add place, then saved places, then the built-in cities that aren't saved. */
 @Composable
-fun PlaceChips(saved: List<SavedPlace>, selected: GeoPoint?, onPick: (GeoPoint) -> Unit, onEdit: (SavedPlace) -> Unit) {
+fun PlaceChips(
+    saved: List<SavedPlace>,
+    selected: GeoPoint?,
+    onAdd: () -> Unit,
+    onPick: (GeoPoint) -> Unit,
+    onEdit: (SavedPlace) -> Unit,
+) {
     val scroll = rememberScrollState()
     val newest = saved.firstOrNull()?.point
     LaunchedEffect(newest) { scroll.animateScrollTo(0) }
     val savedHere = selected?.let(saved::at)
     val cityHere = if (savedHere == null) selected?.let { placeAt(it) } else null
     Row(Modifier.horizontalScroll(scroll).padding(horizontal = 24.dp), Arrangement.spacedBy(8.dp)) {
+        AddChip(onAdd)
         saved.forEach { place ->
             Chip(place.label, place == savedHere, onClick = { onPick(place.point) }, onLongClick = { onEdit(place) })
         }
         QUICK_PLACES.filter { saved.at(it.point) == null }.forEach { place ->
             Chip(place.name, place == cityHere, onClick = { onPick(place.point) })
         }
+    }
+}
+
+@Composable
+private fun AddChip(onClick: () -> Unit) {
+    val sky = LocalSky.current
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .border(2.dp, sky.fieldLine, RoundedCornerShape(50))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(start = 14.dp, end = 18.dp),
+        Arrangement.spacedBy(6.dp),
+        Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_add), null, Modifier.size(20.dp), sky.onSheet)
+        Text("Add place", color = sky.onSheet, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 

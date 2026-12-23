@@ -13,6 +13,10 @@ fun List<SavedPlace>.at(point: GeoPoint): SavedPlace? = firstOrNull { it.point.i
 fun List<SavedPlace>.saving(point: GeoPoint): List<SavedPlace> =
     if (at(point) != null) this else listOf(SavedPlace(point)) + this
 
+/** Saves a place with a name. If the spot is already saved, a new name replaces the old one. */
+fun List<SavedPlace>.adding(point: GeoPoint, name: String): List<SavedPlace> =
+    saving(point).let { if (name.isBlank()) it else it.renaming(point, name) }
+
 fun List<SavedPlace>.removing(point: GeoPoint): List<SavedPlace> = filterNot { it.point.isSameSpot(point) }
 
 /** An empty name goes back to the automatic label. */

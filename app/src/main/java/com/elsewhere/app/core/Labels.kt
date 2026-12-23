@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Describes the light at a place. Without a known time zone it gives no clock times. */
 fun skyLine(point: GeoPoint, zone: ZoneId?, at: Instant, use24Hour: Boolean): String {
@@ -27,6 +28,12 @@ fun skyLine(point: GeoPoint, zone: ZoneId?, at: Instant, use24Hour: Boolean): St
         else -> "dark until ${clock(next)}"
     }
     return "${clock(at)} there, $light"
+}
+
+fun accuracyNote(meters: Float): String {
+    val distance = if (meters < 1_000) "${meters.roundToInt()} m" else "${(meters / 1_000).roundToInt()} km"
+    return if (meters <= 100) "Found, exact to about $distance"
+    else "Only exact to about $distance. For a closer fix, try again near a window."
 }
 
 fun runningLabel(elapsedMillis: Long): String {

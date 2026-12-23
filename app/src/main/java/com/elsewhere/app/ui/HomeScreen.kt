@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.elsewhere.app.core.GeoPoint
 import com.elsewhere.app.core.QUICK_PLACES
 import com.elsewhere.app.core.SavedPlace
+import com.elsewhere.app.core.adding
 import com.elsewhere.app.core.at
 import com.elsewhere.app.core.parseCoordinates
 import com.elsewhere.app.core.placeAt
@@ -64,6 +65,7 @@ import com.elsewhere.app.core.sourcesTitle
 import com.elsewhere.app.core.sunElevation
 import com.elsewhere.app.core.titleOf
 import com.elsewhere.app.mock.SessionState
+import com.elsewhere.app.places.Located
 import com.elsewhere.app.settings.ManagedSetting
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -77,6 +79,7 @@ fun HomeScreen(
     notice: Notice?,
     saved: List<SavedPlace>,
     onSavedChange: (List<SavedPlace>) -> Unit,
+    locate: suspend () -> Located,
     onStart: (GeoPoint, Boolean) -> Unit,
     onStop: () -> Unit,
     onOpenLocationSettings: () -> Unit,
@@ -89,6 +92,7 @@ fun HomeScreen(
     var lastValid by remember { mutableStateOf(typed ?: first) }
     if (typed != null) lastValid = typed
     var editing by remember { mutableStateOf<SavedPlace?>(null) }
+    var addOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(session.running) { if (!session.running) changing = false }
 
     val picking = !session.running || changing
@@ -107,6 +111,11 @@ fun HomeScreen(
                 onDismiss = { editing = null },
             )
         }
+        if (addOpen) AddPlaceDialog(
+            saved, session.running, locate,
+            onSave = { point, name -> onSavedChange(saved.adding(point, name)); text = point.asText(); addOpen = false },
+            onDismiss = { addOpen = false },
+        )
         BoxWithConstraints(Modifier.fillMaxSize().background(sky.sheet).imePadding()) {
             // Small screens, landscape, an open keyboard and notices scroll instead of squeezing the sky.
             val compact = maxHeight < 680.dp || (picking && notice != null)
@@ -142,6 +151,7 @@ fun HomeScreen(
                             if (notice != null) NoticeCard(notice)
                             Picker(
                                 saved = saved,
+                                onAdd = { addOpen = true },
                                 onEdit = { editing = it },
                                 text = text,
                                 onText = { text = it },
@@ -177,6 +187,7 @@ private fun rememberNow(): Instant {
 @Composable
 private fun Picker(
     saved: List<SavedPlace>,
+    onAdd: () -> Unit,
     onEdit: (SavedPlace) -> Unit,
     text: String,
     onText: (String) -> Unit,
@@ -189,7 +200,12 @@ private fun Picker(
 ) {
     val sky = LocalSky.current
     val focus = LocalFocusManager.current
-    PlaceChips(saved, parseCoordinates(text), onPick = { focus.clearFocus(); onText(it.asText()) }, onEdit = onEdit)
+    PlaceChips(
+        saved, parseCoordinates(text),
+        onAdd = { focus.clearFocus(); onAdd() },
+        onPick = { focus.clearFocus(); onText(it.asText()) },
+        onEdit = onEdit,
+    )
     OutlinedTextField(
         value = text,
         onValueChange = onText,

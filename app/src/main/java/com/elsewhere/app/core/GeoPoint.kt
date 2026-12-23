@@ -1,10 +1,14 @@
 package com.elsewhere.app.core
 
 import java.math.BigDecimal
+import kotlin.math.round
 
 data class GeoPoint(val latitude: Double, val longitude: Double) {
     /** Text that parseCoordinates reads back. Never uses exponents such as 1.0E-4. */
     fun asText() = "${plain(latitude)}, ${plain(longitude)}"
+
+    /** Six decimals, about 10 cm. Measured locations come with far more digits than they're worth. */
+    fun rounded() = GeoPoint(round(latitude * 1e6) / 1e6, round(longitude * 1e6) / 1e6)
 
     private fun plain(value: Double) = BigDecimal(value.toString()).toPlainString()
 }

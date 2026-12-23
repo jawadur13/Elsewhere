@@ -46,6 +46,20 @@ class SavedPlacesTest {
         assertEquals("Tokyo", saved.titleOf(tokyo))
     }
 
+    @Test fun addsAPlaceWithItsName() {
+        assertEquals(listOf(SavedPlace(home, "Home")), emptyList<SavedPlace>().adding(home, " Home "))
+        assertEquals(listOf(SavedPlace(home)), emptyList<SavedPlace>().adding(home, ""))
+    }
+
+    @Test fun addingASavedSpotAgainOnlyChangesItsName() {
+        val saved = emptyList<SavedPlace>().adding(home, "Home").adding(office, "Office")
+        assertEquals(listOf("Office", "Flat"), saved.adding(home, "Flat").map { it.label })
+        assertEquals(saved, saved.adding(home, " "))
+    }
+
+    @Test fun measuredPointsAreRoundedToAboutTenCentimetres() =
+        assertEquals(GeoPoint(23.780612, -90.407099), GeoPoint(23.7806123456, -90.4070987654).rounded())
+
     @Test fun survivesStorage() {
         val saved = emptyList<SavedPlace>().saving(office).renaming(office, "অফিস, 2nd floor").saving(tokyo)
         assertEquals(saved, decodePlaces(encodePlaces(saved)))
