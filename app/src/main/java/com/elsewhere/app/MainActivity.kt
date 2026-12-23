@@ -1,47 +1,110 @@
 package com.elsewhere.app
 
 import android.Manifest
+import android.app.AppOpsManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Process
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.elsewhere.app.core.parseCoordinates
+import com.elsewhere.app.core.GeoPoint
 import com.elsewhere.app.mock.MockEngine
 import com.elsewhere.app.mock.MockService
+import com.elsewhere.app.mock.SessionState
+import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.settings.createSettingsController
+import com.elsewhere.app.ui.HomeScreen
+import com.elsewhere.app.ui.Notice
 
 class MainActivity : ComponentActivity() {
-    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+    private enum class Block { NO_LOCATION, NOT_MOCK_APP }
+
+    private var block by mutableStateOf<Block?>(null)
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (block != null) block = findBlock()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        window.isNavigationBarContrastEnforced = false
         if (!MockService.state.value.running) recoverFromCrash()
         requestPermissions()
-        setContent { MaterialTheme { Surface { TestScreen() } } }
+        setContent {
+            val session by MockService.state.collectAsState()
+            HomeScreen(
+                session = session,
+                notice = notice(session),
+                onStart = ::start,
+                onStop = { MockService.stop(this) },
+                onOpenLocationSettings = ::openLocationSettings,
+            )
+        }
     }
+
+    override fun onResume() {
+        super.onResume()
+        if (block != null) block = findBlock() // The user may have just fixed it in Settings.
+    }
+
+    private fun start(point: GeoPoint, stableMode: Boolean) {
+        block = findBlock()
+        when (block) {
+            Block.NO_LOCATION -> requestPermissions()
+            Block.NOT_MOCK_APP -> Unit
+            null -> MockService.start(this, point, stableMode)
+        }
+    }
+
+    private fun findBlock(): Block? {
+        val appOps = getSystemService(AppOpsManager::class.java)
+        return when {
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ->
+                Block.NO_LOCATION
+            appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_MOCK_LOCATION, Process.myUid(), packageName) !=
+                AppOpsManager.MODE_ALLOWED -> Block.NOT_MOCK_APP
+            else -> null
+        }
+    }
+
+    private fun notice(session: SessionState): Notice? = when {
+        block == Block.NO_LOCATION -> Notice(
+            "Precise location is off", "Elsewhere needs it to set your location. Allow it under Permissions.",
+            "Open app settings",
+        ) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
+        block == Block.NOT_MOCK_APP -> Notice(
+            "Elsewhere isn’t the mock location app yet",
+            "In Developer options, tap Select mock location app and choose Elsewhere.",
+            "Open Developer options",
+        ) { startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
+        session.notRestored.isNotEmpty() -> Notice(
+            "Some settings weren’t put back",
+            "Check these in Location settings: ${session.notRestored.joinToString { it.label }}.",
+            "Open Location settings", ::openLocationSettings,
+        )
+        session.error != null -> Notice(
+            "The fake location stopped", session.error, "Open Location settings", ::openLocationSettings,
+        )
+        else -> null
+    }
+
+    private val ManagedSetting.label
+        get() = when (this) {
+            ManagedSetting.WIFI_SCANNING -> "Wi-Fi scanning"
+            ManagedSetting.BLUETOOTH_SCANNING -> "Bluetooth scanning"
+            ManagedSetting.LOCATION_ACCURACY -> "Google Location Accuracy"
+        }
+
+    private fun openLocationSettings() = startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
 
     private fun recoverFromCrash() {
         MockEngine(this).stop()
@@ -55,38 +118,4 @@ class MainActivity : ComponentActivity() {
             Manifest.permission.POST_NOTIFICATIONS,
         ),
     )
-
-    private fun hasPreciseLocation() =
-        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-
-    @Composable
-    private fun TestScreen() {
-        val state by MockService.state.collectAsState()
-        var text by remember { mutableStateOf("35.6762, 139.6503") }
-        var stable by remember { mutableStateOf(false) }
-        val point = parseCoordinates(text)
-        Column(Modifier.safeDrawingPadding().padding(16.dp), Arrangement.spacedBy(12.dp)) {
-            Text("Elsewhere: test build")
-            OutlinedTextField(text, { text = it }, label = { Text("Latitude, longitude") }, isError = point == null)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(stable, { stable = it }, enabled = !state.running)
-                Text("Extra stable mode")
-            }
-            Button(
-                enabled = point != null,
-                onClick = {
-                    if (hasPreciseLocation()) MockService.start(this@MainActivity, point!!, stable)
-                    else requestPermissions()
-                },
-            ) { Text(if (state.running) "Move here" else "Start") }
-            Button(enabled = state.running, onClick = { MockService.stop(this@MainActivity) }) { Text("Stop") }
-            Button(onClick = { startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }) {
-                Text("Developer options")
-            }
-            Button(onClick = { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) {
-                Text("Location settings")
-            }
-            Text(state.message)
-        }
-    }
 }

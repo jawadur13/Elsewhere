@@ -10,10 +10,15 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.elsewhere.app.MainActivity
+import com.elsewhere.app.R
 import com.elsewhere.app.core.GeoPoint
+import com.elsewhere.app.core.placeTitle
+import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.settings.createSettingsController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +35,17 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class SessionState(val running: Boolean = false, val message: String = "Stopped")
+data class SessionState(
+    val running: Boolean = false,
+    val point: GeoPoint? = null,
+    /** SystemClock.elapsedRealtime() when the session began. */
+    val startedAt: Long = 0,
+    val stableMode: Boolean = false,
+    val failedSources: Set<String> = emptySet(),
+    val needsManual: Set<ManagedSetting> = emptySet(),
+    val notRestored: Set<ManagedSetting> = emptySet(),
+    val error: String? = null,
+)
 
 class MockService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -45,10 +60,10 @@ class MockService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
+                point = GeoPoint(intent.getDoubleExtra("lat", 0.0), intent.getDoubleExtra("lon", 0.0))
                 ServiceCompat.startForeground(
                     this, 1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
                 )
-                point = GeoPoint(intent.getDoubleExtra("lat", 0.0), intent.getDoubleExtra("lon", 0.0))
                 val stableMode = intent.getBooleanExtra("stable", false)
                 if (session == null) session = scope.launch { run(stableMode) }
             }
@@ -60,34 +75,34 @@ class MockService : Service() {
     private suspend fun run(stableMode: Boolean) {
         val wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elsewhere:session")
-        var result = "Stopped"
+        val startedAt = SystemClock.elapsedRealtime()
+        var error: String? = null
         try {
             wakeLock.acquire()
-            mutableState.value = SessionState(true, "Starting")
+            mutableState.value = SessionState(true, point, startedAt, stableMode)
             val manual = if (stableMode) settings.disableAll() else emptySet()
             engine.start()
             while (scope.isActive) {
                 engine.publish(point)
                 if (engine.allFailed) {
-                    result = "Could not start: ${engine.errors}"
+                    error = "None of the location sources could be used. ${engine.errors.values.first()}"
                     break
                 }
-                mutableState.value = SessionState(
-                    true,
-                    "Running at ${point.latitude}, ${point.longitude}\n" +
-                        "Failed sources: ${engine.errors}\nSwitch off manually: $manual",
-                )
+                mutableState.value = SessionState(true, point, startedAt, stableMode, engine.errors.keys, manual)
                 delay(1_000)
             }
         } catch (e: IllegalStateException) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            result = "Error: ${e.message}"
+            error = e.message
         } finally {
             withContext(NonCancellable) {
                 engine.stop()
-                val pending = runCatching { settings.restoreAll().toString() }.getOrElse { "error: ${it.message}" }
+                val notRestored = runCatching { settings.restoreAll() }.getOrElse {
+                    error = "Your scanning settings may not be back to how they were. ${it.message}"
+                    emptySet()
+                }
                 if (wakeLock.isHeld) wakeLock.release()
-                mutableState.value = SessionState(false, "$result\nNot restored: $pending")
+                mutableState.value = SessionState(notRestored = notRestored, error = error)
             }
             if (scope.isActive) ContextCompat.getMainExecutor(this).execute { stopSelf() }
         }
@@ -114,9 +129,14 @@ class MockService : Service() {
         val stop = PendingIntent.getService(
             this, 0, Intent(this, MockService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
+        val open = PendingIntent.getActivity(
+            this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
         return NotificationCompat.Builder(this, "session")
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("Elsewhere is active")
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(getColor(R.color.evening))
+            .setContentTitle("Your phone says you’re in ${placeTitle(point).replace("\n", ", ")}")
+            .setContentIntent(open)
             .setOngoing(true)
             .addAction(0, "Stop", stop)
             .build()
