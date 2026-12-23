@@ -12,8 +12,10 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 - Build plan: approved by the user. Tasks run one after another in the main session.
 - Milestone 1, Tasks 1–4: done and committed. The tools are in `D:\Android`.
 - Task 5 (phone tests): in progress. Google Maps follows the mock location. See `docs/findings/milestone-1.md` for what is still untested.
-- Redesign (version 0.2): the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). It builds and all 24 unit tests pass, but it hasn't been seen on the phone yet. Map and search are still Milestone 2.
-- **Next step:** install 0.2 on the phone, check how it looks, then finish the Task 5 tests.
+- Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone. Map and search are still Milestone 2.
+- Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
+- **Next step:** finish the Task 5 tests with the user, then review the Milestone 1 findings.
+- Installing: use `adb install -r --user 0`. Without `--user 0` the app also lands in the user's Island profile. Uninstalling deletes saved places and the ADB permissions, so back them up first.
 - Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 
 Update this section whenever a task or milestone finishes.

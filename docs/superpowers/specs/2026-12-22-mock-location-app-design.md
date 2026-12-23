@@ -71,7 +71,7 @@ Native Kotlin, Jetpack Compose, single activity, single Gradle module, separated
 | `MockService` | Foreground service that owns the session and the one-second update loop | MockEngine, RoutePlayer, SettingsController |
 | `SettingsController` | Reads, changes, and restores the 3 settings | A settings backend, SnapshotStore |
 | `SnapshotStore` | Saves original setting values before any change | SharedPreferences, written synchronously |
-| `PlacesRepository` | Favourites, recents, and routes | Room |
+| `PlacesRepository` | Favourites, recents, and routes | Room. Until Milestone 2, saved places are in `SavedPlacesStore` (SharedPreferences) and must be carried over |
 | `PlaceSearch` | Finds places by name | OpenStreetMap Nominatim |
 | `SetupChecker` | Reports setup status | Android system APIs |
 | UI screens | Map, Saved, Route editor, Setup, Settings | View models only |

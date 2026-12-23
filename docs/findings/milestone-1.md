@@ -11,9 +11,15 @@
 | Flicker back to the real location | Not measured |
 | Still mocked after 5 minutes with the screen off | Not tested |
 | Time to return after Stop | Not measured |
-| Failed sources | Not recorded |
+| Failed sources | None in the 0.3 and 0.4 checks: all 4 sources worked |
 
 The sessions so far lasted 1 min 49 s and 12 s, with Wi-Fi and Bluetooth scanning off for most of that time. The planned 10-minute test with all 3 settings on hasn't been run.
+
+A 47-second session on 0.4 stayed on with nobody touching the phone. An earlier automated run on 0.3 went from On to Off without the script pressing Stop. A touch by the user could explain it, but this wasn't confirmed, so watch for it in the 10-minute test.
+
+## Real location after Stop
+
+On 0.4, Google's location service gave the real location within 3 seconds of a check made just after Stop (exact to about 16 m, not marked as mock). Google Maps itself wasn't timed.
 
 ## Setting control
 
