@@ -27,9 +27,17 @@ val QUICK_PLACES = listOf(
 
 /** The known place whose centre is within about 20 km of the point. */
 fun placeAt(point: GeoPoint, places: List<Place> = QUICK_PLACES): Place? = places.firstOrNull {
-    val north = it.point.latitude - point.latitude
-    val east = (it.point.longitude - point.longitude).IEEErem(360.0) * cos(Math.toRadians(point.latitude))
-    hypot(north, east) * 111.2 < 20
+    distanceKm(it.point, point) < 20
+}
+
+/** True within about 50 metres. */
+fun GeoPoint.isSameSpot(other: GeoPoint): Boolean = distanceKm(this, other) < 0.05
+
+/** Accurate enough for short distances only. */
+private fun distanceKm(a: GeoPoint, b: GeoPoint): Double {
+    val north = a.latitude - b.latitude
+    val east = (a.longitude - b.longitude).IEEErem(360.0) * cos(Math.toRadians(b.latitude))
+    return hypot(north, east) * 111.2
 }
 
 fun placeTitle(point: GeoPoint, places: List<Place> = QUICK_PLACES): String =

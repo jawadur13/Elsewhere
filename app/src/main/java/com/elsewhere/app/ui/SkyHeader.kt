@@ -29,12 +29,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.elsewhere.app.core.SkyPhase
 
@@ -63,16 +63,19 @@ private val STARS = listOf(
 fun SkyHeader(phase: SkyPhase, sunElevation: Double, status: String, running: Boolean, modifier: Modifier = Modifier) {
     val sky = LocalSky.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val highest = min(150.dp, maxHeight * 0.6f)
+        // A short sky has no room under the logo row, so the disc sits behind the band below instead.
+        val short = maxHeight < 220.dp
+        val lowest = maxHeight - if (short) 12.dp else 56.dp
+        val highest = if (short) lowest else 150.dp
         val discY by animateDpAsState(
             when (phase) {
-                SkyPhase.DAY -> lerp(maxHeight - 56.dp, highest, (sunElevation / 60).coerceIn(0.0, 1.0).toFloat())
+                SkyPhase.DAY -> lerp(lowest, highest, (sunElevation / 60).coerceIn(0.0, 1.0).toFloat())
                 SkyPhase.DUSK -> maxHeight - 4.dp // half behind the band below
-                SkyPhase.NIGHT -> lerp(maxHeight - 56.dp, highest, 0.6f)
+                SkyPhase.NIGHT -> lerp(lowest, highest, 0.6f)
             },
             tween(900), label = "disc",
         )
-        val stars by animateFloatAsState(if (phase == SkyPhase.NIGHT) 1f else 0f, tween(900), label = "stars")
+        val stars by animateFloatAsState(if (phase == SkyPhase.NIGHT && !short) 1f else 0f, tween(900), label = "stars")
         Canvas(Modifier.fillMaxSize()) {
             drawRect(sky.top)
             drawRect(sky.upper, Offset(0f, size.height * 0.5f), Size(size.width, size.height * 0.5f))
@@ -99,22 +102,25 @@ fun SkyHeader(phase: SkyPhase, sunElevation: Double, status: String, running: Bo
 
 /** The band of sky that names the place. */
 @Composable
-fun PlaceBand(lead: String?, title: String, line: String, modifier: Modifier = Modifier) {
+fun PlaceBand(lead: String?, title: String, line: String, action: @Composable () -> Unit) {
     val sky = LocalSky.current
     val size = when {
-        '\n' in title -> 38.dp
-        title.length <= 6 -> 80.dp
-        else -> 62.dp
+        '\n' in title || title.length > 10 -> 36.dp
+        title.length <= 6 -> 76.dp
+        else -> 52.dp
     }
     // Sized in dp because it is already far larger than any text-size setting would make it.
     val titleSize = with(LocalDensity.current) { size.toSp() }
-    Column(modifier.fillMaxWidth().background(sky.middle).padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 22.dp)) {
+    Column(Modifier.fillMaxWidth().background(sky.middle).padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 22.dp)) {
         if (lead != null) Text(lead, color = sky.onSky, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            title,
-            color = sky.onSky,
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = titleSize, lineHeight = titleSize * 1.05f),
-        )
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Text(
+                title, Modifier.weight(1f), sky.onSky,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = titleSize, lineHeight = titleSize * 1.05f),
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            action()
+        }
         Text(line, Modifier.padding(top = 6.dp), color = sky.onSky, style = MaterialTheme.typography.bodyLarge)
     }
 }

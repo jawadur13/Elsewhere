@@ -1,6 +1,13 @@
 package com.elsewhere.app.core
 
-data class GeoPoint(val latitude: Double, val longitude: Double)
+import java.math.BigDecimal
+
+data class GeoPoint(val latitude: Double, val longitude: Double) {
+    /** Text that parseCoordinates reads back. Never uses exponents such as 1.0E-4. */
+    fun asText() = "${plain(latitude)}, ${plain(longitude)}"
+
+    private fun plain(value: Double) = BigDecimal(value.toString()).toPlainString()
+}
 
 private val COORDINATES = Regex("""\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)(-?\d+(?:\.\d+)?)\s*""")
 

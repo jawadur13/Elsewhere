@@ -13,11 +13,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -70,13 +68,12 @@ private val NightSky = SkyColors(
 
 val LocalSky = staticCompositionLocalOf { Day }
 
-@OptIn(ExperimentalTextApi::class)
-private fun family(resource: Int, vararg weights: FontWeight) = FontFamily(
-    weights.map { Font(resource, it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight))) },
+// Fixed-weight files: HyperOS swaps in the phone's own theme font when an app sets variable font weights.
+val Gabarito = FontFamily(Font(R.font.gabarito_bold, FontWeight.Bold))
+private val Figtree = FontFamily(
+    Font(R.font.figtree_medium, FontWeight.Medium),
+    Font(R.font.figtree_semibold, FontWeight.SemiBold),
 )
-
-val Gabarito = family(R.font.gabarito, FontWeight.Bold)
-private val Figtree = family(R.font.figtree, FontWeight.Medium, FontWeight.SemiBold)
 
 private val AppTypography = Typography(
     displayLarge = TextStyle(fontFamily = Gabarito, fontWeight = FontWeight.Bold, letterSpacing = (-0.03).em),

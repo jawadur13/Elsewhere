@@ -17,9 +17,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.elsewhere.app.core.GeoPoint
+import com.elsewhere.app.core.SavedPlace
 import com.elsewhere.app.mock.MockEngine
 import com.elsewhere.app.mock.MockService
 import com.elsewhere.app.mock.SessionState
+import com.elsewhere.app.places.SavedPlacesStore
 import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.settings.createSettingsController
 import com.elsewhere.app.ui.HomeScreen
@@ -28,6 +30,7 @@ import com.elsewhere.app.ui.Notice
 class MainActivity : ComponentActivity() {
     private enum class Block { NO_LOCATION, NOT_MOCK_APP }
 
+    private var saved by mutableStateOf(emptyList<SavedPlace>())
     private var block by mutableStateOf<Block?>(null)
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (block != null) block = findBlock()
@@ -39,11 +42,15 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         if (!MockService.state.value.running) recoverFromCrash()
         requestPermissions()
+        val store = SavedPlacesStore(this)
+        saved = store.load()
         setContent {
             val session by MockService.state.collectAsState()
             HomeScreen(
                 session = session,
                 notice = notice(session),
+                saved = saved,
+                onSavedChange = { saved = it; store.save(it) },
                 onStart = ::start,
                 onStop = { MockService.stop(this) },
                 onOpenLocationSettings = ::openLocationSettings,

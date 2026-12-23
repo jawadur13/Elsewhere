@@ -14,6 +14,10 @@ class GeoPointTest {
     @Test fun acceptsLimits() =
         assertEquals(GeoPoint(-90.0, 180.0), parseCoordinates("-90,180"))
 
+    @Test fun textReadsBackAsTheSamePoint() =
+        listOf(GeoPoint(35.6762, 139.6503), GeoPoint(-0.0001, 0.00002), GeoPoint(-90.0, 180.0))
+            .forEach { assertEquals(it, parseCoordinates(it.asText())) }
+
     @Test fun rejectsOutOfRange() {
         assertNull(parseCoordinates("90.1, 0"))
         assertNull(parseCoordinates("0, 180.1"))

@@ -17,7 +17,8 @@ import androidx.core.content.ContextCompat
 import com.elsewhere.app.MainActivity
 import com.elsewhere.app.R
 import com.elsewhere.app.core.GeoPoint
-import com.elsewhere.app.core.placeTitle
+import com.elsewhere.app.core.titleOf
+import com.elsewhere.app.places.SavedPlacesStore
 import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.settings.createSettingsController
 import kotlinx.coroutines.CoroutineScope
@@ -135,7 +136,7 @@ class MockService : Service() {
         return NotificationCompat.Builder(this, "session")
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(getColor(R.color.evening))
-            .setContentTitle("Your phone says you’re in ${placeTitle(point).replace("\n", ", ")}")
+            .setContentTitle("Your phone says you’re in ${SavedPlacesStore(this).load().titleOf(point).replace("\n", ", ")}")
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(0, "Stop", stop)

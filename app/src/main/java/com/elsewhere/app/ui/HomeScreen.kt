@@ -5,7 +5,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -51,15 +49,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.elsewhere.app.core.GeoPoint
 import com.elsewhere.app.core.QUICK_PLACES
+import com.elsewhere.app.core.SavedPlace
+import com.elsewhere.app.core.at
 import com.elsewhere.app.core.parseCoordinates
 import com.elsewhere.app.core.placeAt
-import com.elsewhere.app.core.placeTitle
+import com.elsewhere.app.core.removing
+import com.elsewhere.app.core.renaming
 import com.elsewhere.app.core.runningLabel
+import com.elsewhere.app.core.saving
 import com.elsewhere.app.core.skyLine
 import com.elsewhere.app.core.skyPhase
 import com.elsewhere.app.core.sourcesDetail
 import com.elsewhere.app.core.sourcesTitle
 import com.elsewhere.app.core.sunElevation
+import com.elsewhere.app.core.titleOf
 import com.elsewhere.app.mock.SessionState
 import com.elsewhere.app.settings.ManagedSetting
 import java.time.Instant
@@ -72,16 +75,20 @@ data class Notice(val title: String, val detail: String, val action: String, val
 fun HomeScreen(
     session: SessionState,
     notice: Notice?,
+    saved: List<SavedPlace>,
+    onSavedChange: (List<SavedPlace>) -> Unit,
     onStart: (GeoPoint, Boolean) -> Unit,
     onStop: () -> Unit,
     onOpenLocationSettings: () -> Unit,
 ) {
-    var text by rememberSaveable { mutableStateOf(format(QUICK_PLACES.first().point)) }
+    val first = remember { saved.firstOrNull()?.point ?: QUICK_PLACES.first().point }
+    var text by rememberSaveable { mutableStateOf(first.asText()) }
     var stable by rememberSaveable { mutableStateOf(false) }
     var changing by rememberSaveable { mutableStateOf(false) }
     val typed = parseCoordinates(text)
-    var lastValid by remember { mutableStateOf(typed ?: QUICK_PLACES.first().point) }
+    var lastValid by remember { mutableStateOf(typed ?: first) }
     if (typed != null) lastValid = typed
+    var editing by remember { mutableStateOf<SavedPlace?>(null) }
     LaunchedEffect(session.running) { if (!session.running) changing = false }
 
     val picking = !session.running || changing
@@ -92,11 +99,21 @@ fun HomeScreen(
 
     SkyTheme(phase) {
         val sky = LocalSky.current
+        editing?.let { place ->
+            EditPlaceDialog(
+                place,
+                onRename = { onSavedChange(saved.renaming(place.point, it)); editing = null },
+                onRemove = { onSavedChange(saved.removing(place.point)); editing = null },
+                onDismiss = { editing = null },
+            )
+        }
         BoxWithConstraints(Modifier.fillMaxSize().background(sky.sheet).imePadding()) {
             // Small screens, landscape, an open keyboard and notices scroll instead of squeezing the sky.
             val compact = maxHeight < 680.dp || (picking && notice != null)
             val scroll = rememberScrollState()
-            Column(if (compact) Modifier.verticalScroll(scroll) else Modifier.fillMaxSize()) {
+            // Always scrollable: adding the scroll only when the keyboard opens cuts the text box off from
+            // key events, so backspace stops working.
+            Column(Modifier.verticalScroll(scroll).heightIn(min = maxHeight)) {
                 SkyHeader(
                     phase = phase,
                     sunElevation = sunElevation(shown, now),
@@ -106,9 +123,12 @@ fun HomeScreen(
                 )
                 PlaceBand(
                     lead = if (!session.running) null else if (picking) "Move to" else "Your phone says you’re in",
-                    title = placeTitle(shown),
+                    title = saved.titleOf(shown),
                     line = skyLine(shown, placeAt(shown)?.zone, now, use24Hour),
-                )
+                ) {
+                    val here = saved.at(shown)
+                    SaveButton(here != null, enabled = !picking || typed != null) { if (here != null) editing = here else onSavedChange(saved.saving(shown)) }
+                }
                 Box(Modifier.fillMaxWidth().background(sky.low).padding(top = 20.dp)) {
                     Column(
                         Modifier
@@ -121,6 +141,8 @@ fun HomeScreen(
                         if (picking) {
                             if (notice != null) NoticeCard(notice)
                             Picker(
+                                saved = saved,
+                                onEdit = { editing = it },
                                 text = text,
                                 onText = { text = it },
                                 valid = typed != null,
@@ -152,10 +174,10 @@ private fun rememberNow(): Instant {
     return now
 }
 
-private fun format(point: GeoPoint) = "${point.latitude}, ${point.longitude}"
-
 @Composable
 private fun Picker(
+    saved: List<SavedPlace>,
+    onEdit: (SavedPlace) -> Unit,
     text: String,
     onText: (String) -> Unit,
     valid: Boolean,
@@ -167,26 +189,7 @@ private fun Picker(
 ) {
     val sky = LocalSky.current
     val focus = LocalFocusManager.current
-    val selected = parseCoordinates(text)?.let { placeAt(it) }
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-        Arrangement.spacedBy(8.dp),
-    ) {
-        QUICK_PLACES.forEach { place ->
-            val on = place == selected
-            Surface(
-                selected = on,
-                onClick = { focus.clearFocus(); onText(format(place.point)) },
-                shape = RoundedCornerShape(50),
-                color = if (on) sky.action else sky.chip,
-                contentColor = if (on) sky.onAction else sky.onSheet,
-            ) {
-                Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp), Alignment.Center) {
-                    Text(place.name, style = MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
-    }
+    PlaceChips(saved, parseCoordinates(text), onPick = { focus.clearFocus(); onText(it.asText()) }, onEdit = onEdit)
     OutlinedTextField(
         value = text,
         onValueChange = onText,
