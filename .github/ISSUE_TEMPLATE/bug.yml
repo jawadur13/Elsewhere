@@ -1,0 +1,48 @@
+name: Something's not working
+description: Report a bug in Elsewhere
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please don't include your real location, and check your screenshots for it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Elsewhere version
+      description: On your phone, open the app's info page in Settings to see it.
+      placeholder: "0.6"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      placeholder: Redmi Note 11 Pro+ 5G
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      description: Add the HyperOS, One UI or other version too, if your phone has one.
+      placeholder: Android 13, HyperOS 1.0
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Which app showed the wrong location?
+      description: Leave this empty if the problem is inside Elsewhere.
+      placeholder: Google Maps
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Screenshots, or whether Extra stable mode was on.

@@ -1,0 +1,25 @@
+name: Idea
+description: Suggest something new, or a change
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Elsewhere won't hide the fake location from other apps, change your IP address, or add ads or tracking. See [what fits](https://github.com/jawadur13/Elsewhere/blob/main/CONTRIBUTING.md#what-fits).
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the problem first. There may be more than one way to solve it.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: Yes, if the idea is accepted

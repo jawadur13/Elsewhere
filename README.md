@@ -73,6 +73,10 @@ You need JDK 17 and Android SDK platform 35.
 
 On Windows, use `.\gradlew.bat`. The APK is written to `app/build/outputs/apk/debug/`.
 
+## Contributing
+
+Bug reports, ideas and code are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 Elsewhere is open source under the [MIT License](LICENSE).
