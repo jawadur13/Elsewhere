@@ -12,11 +12,12 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 - Build plan: approved by the user. Tasks run one after another in the main session.
 - Milestone 1, Tasks 1–4: done and committed. The tools are in `D:\Android`.
 - Task 5 (phone tests): in progress. Google Maps follows the mock location. See `docs/findings/milestone-1.md` for what is still untested.
-- Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone. Map and search are still Milestone 2.
+- Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone. Search is still Milestone 2.
 - Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
-- In-app updates (version 0.5, published on GitHub at the user's request): all 43 unit tests pass. On the phone, a test build found the update on GitHub, downloaded it and opened Android's install screen. **Not seen by Claude:** the install finishing, saved places surviving it, a download that breaks off, Android refusing an APK with another key, and the exact release APK running.
-- The phone was left on a temporary test build, 0.3.9. It's signed with the permanent key, so it can update itself to 0.5.
-- **Next step:** confirm that update on the phone, then finish the Task 5 tests with the user and review the Milestone 1 findings.
+- In-app updates (version 0.5, published): the user updated from inside the app on the phone and says it worked.
+- Version 0.6 (built and committed, **not run on a phone and not published**): map picker (MapLibre 11.13.5 with OpenFreeMap), update popup, friendlier wording. All 45 unit tests pass. The user asked for the map before the Milestone 1 review; search is still Milestone 2.
+- The release build leaves out unused code (R8), so check the release APK itself on the phone, not only the debug one.
+- **Next step:** check 0.6 on the phone, ask the user before publishing it, then finish the Task 5 tests and review the Milestone 1 findings.
 - Installing: use `adb install -r --user 0`. Without `--user 0` the app is also installed in the phone's other profiles. Uninstalling deletes saved places and the ADB permissions, so back them up first.
 - Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 
@@ -32,4 +33,5 @@ Update this section whenever a task or milestone finishes.
 - Don't add mock-detection bypass, VPN, or IP features.
 - Milestone 1 findings must be reviewed with the user before Milestone 2 is planned.
 - Don't promise that Google Location Accuracy can be automated. It's unproven.
+- Wording in the app: write the way a friendly person talks, short and plain, with contractions. The user found the earlier wording too AI-like.
 - Explain things to the user in plain language with exact tap-by-tap phone steps.
