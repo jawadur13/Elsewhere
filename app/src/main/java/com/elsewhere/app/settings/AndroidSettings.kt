@@ -40,7 +40,7 @@ class PreferencesSnapshotStore(context: Context) : SnapshotStore {
     override fun save(values: Map<ManagedSetting, Boolean>) {
         val editor = prefs.edit().clear()
         values.forEach { (key, value) -> editor.putBoolean(key.name, value) }
-        check(editor.commit()) { "Could not save original settings" }
+        check(editor.commit()) { "Elsewhere couldn’t note down your scanning settings, so it didn’t start." }
     }
 }
 

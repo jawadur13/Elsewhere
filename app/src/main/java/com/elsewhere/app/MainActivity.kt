@@ -119,21 +119,21 @@ class MainActivity : ComponentActivity() {
 
     private fun notice(session: SessionState): Notice? = when {
         block == Block.NO_LOCATION -> Notice(
-            "Precise location is off", "Elsewhere needs it to set your location. Allow it under Permissions.",
+            "Elsewhere needs your location permission", "Open the app’s settings, tap Permissions, then Location, and turn on precise location.",
             "Open app settings",
         ) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }
         block == Block.NOT_MOCK_APP -> Notice(
-            "Elsewhere isn’t the mock location app yet",
-            "In Developer options, tap Select mock location app and choose Elsewhere.",
+            "One thing to set up first",
+            "In Developer options, tap “Select mock location app” and pick Elsewhere.",
             "Open Developer options",
         ) { startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
         session.notRestored.isNotEmpty() -> Notice(
-            "Some settings weren’t put back",
-            "Check these in Location settings: ${session.notRestored.joinToString { it.label }}.",
+            "Some settings didn’t go back",
+            "Have a look at these in Location settings: ${session.notRestored.joinToString { it.label }}.",
             "Open Location settings", ::openLocationSettings,
         )
         session.error != null -> Notice(
-            "The fake location stopped", session.error, "Open Location settings", ::openLocationSettings,
+            "Your fake location stopped", session.error, "Open Location settings", ::openLocationSettings,
         )
         else -> null
     }

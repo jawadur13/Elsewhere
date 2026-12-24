@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -48,12 +47,17 @@ import com.elsewhere.app.places.Located
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Saves a place from typed coordinates or from where the phone really is. */
+/** Saves a place from typed coordinates, the map, or where the phone really is. */
 @Composable
 fun AddPlaceDialog(
+    name: String,
+    onName: (String) -> Unit,
+    text: String,
+    onText: (String) -> Unit,
     saved: List<SavedPlace>,
     sessionRunning: Boolean,
     locate: suspend () -> Located,
+    onMap: () -> Unit,
     onSave: (GeoPoint, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -61,8 +65,6 @@ fun AddPlaceDialog(
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val nameBox = remember { FocusRequester() }
-    var name by rememberSaveable { mutableStateOf("") }
-    var text by rememberSaveable { mutableStateOf("") }
     var located by remember { mutableStateOf<Located?>(null) }
     var search by remember { mutableStateOf<Job?>(null) }
     val point = parseCoordinates(text)
@@ -76,7 +78,7 @@ fun AddPlaceDialog(
                 val result = locate()
                 located = result
                 if (result is Located.Found) {
-                    text = result.point.asText()
+                    onText(result.point.asText())
                     if (name.isBlank()) nameBox.requestFocus()
                 }
             } finally {
@@ -93,11 +95,11 @@ fun AddPlaceDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = onName,
                     modifier = Modifier.fillMaxWidth().focusRequester(nameBox),
                     label = { Text("Name") },
                     supportingText = {
-                        Text(if (existing == null) "For example, Home" else "Already saved as ${existing.label}. A new name replaces it.")
+                        Text(if (existing == null) "Home, gym, wherever" else "You’ve already saved this one as ${existing.label}. Type a new name to change it.")
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
@@ -106,11 +108,11 @@ fun AddPlaceDialog(
                 )
                 OutlinedTextField(
                     value = text,
-                    onValueChange = { text = it; located = null; search?.cancel() },
+                    onValueChange = { onText(it); located = null; search?.cancel() },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Latitude, longitude") },
                     isError = text.isNotBlank() && point == null,
-                    supportingText = { Text("Two numbers, like 48.8566, 2.3522") },
+                    supportingText = { Text("Something like 48.8566, 2.3522") },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     textStyle = MaterialTheme.typography.bodyLarge,
@@ -130,7 +132,15 @@ fun AddPlaceDialog(
                         Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium,
                     )
                 }
-                val note = if (sessionRunning) "To use your real location, stop the fake one first." else located?.note
+                OutlinedButton(
+                    onMap, Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(2.dp, sky.fieldLine),
+                ) {
+                    Icon(painterResource(R.drawable.ic_map), null, Modifier.size(20.dp))
+                    Text("Pick on the map", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
+                }
+                val note = if (sessionRunning) "Your fake location is on. Stop it first to use your real one." else located?.note
                 if (note != null) Text(
                     note, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     if (located is Located.Problem) sky.error else sky.onSheetMuted,
@@ -148,8 +158,8 @@ fun AddPlaceDialog(
 private val Located.note
     get() = when (this) {
         is Located.Found -> accuracyNote(accuracyMeters)
-        Located.Problem.NO_PERMISSION -> "Allow precise location for Elsewhere, then try again."
-        Located.Problem.LOCATION_OFF -> "Location is off. Turn it on in the phone’s quick settings, then try again."
-        Located.Problem.STILL_FAKE -> "The phone is still giving a fake location. Close other location apps, then try again."
+        Located.Problem.NO_PERMISSION -> "Elsewhere can’t see your location yet. Allow it, then try again."
+        Located.Problem.LOCATION_OFF -> "Your phone’s location is off. Turn it on and try again."
+        Located.Problem.STILL_FAKE -> "Your phone’s still giving a fake location. Close any other location app and try again."
         Located.Problem.NOT_FOUND -> "Couldn’t find you. Try again near a window."
     }

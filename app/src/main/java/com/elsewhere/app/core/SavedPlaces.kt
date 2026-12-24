@@ -27,6 +27,10 @@ fun List<SavedPlace>.renaming(point: GeoPoint, name: String): List<SavedPlace> {
 
 fun List<SavedPlace>.titleOf(point: GeoPoint): String = at(point)?.name ?: placeTitle(point)
 
+/** You're in Tokyo, but at a place with a name of your own or at bare coordinates. */
+fun List<SavedPlace>.leadFor(point: GeoPoint): String =
+    if (at(point)?.name == null && placeAt(point) != null) "Your phone thinks you’re in" else "Your phone thinks you’re at"
+
 /** One place per line: coordinates, then a tab and the name if it has one. */
 fun encodePlaces(places: List<SavedPlace>): String =
     places.joinToString("\n") { it.point.asText() + (it.name?.let { name -> "\t$name" } ?: "") }

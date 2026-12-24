@@ -26,4 +26,11 @@ class GeoPointTest {
     @Test fun rejectsMalformedText() {
         listOf("", "35.6", "abc, 12", "1,2,3", "NaN, 0").forEach { assertNull(it, parseCoordinates(it)) }
     }
+
+    @Test fun mapPointsStayOnTheGlobe() {
+        assertEquals(GeoPoint(35.6762, 139.6503), mapPoint(35.67620000001, 139.6503))
+        assertEquals(GeoPoint(10.0, -170.0), mapPoint(10.0, 190.0))
+        assertEquals(GeoPoint(10.0, 170.0), mapPoint(10.0, -550.0))
+        assertEquals(GeoPoint(90.0, 0.0), mapPoint(95.0, 360.0))
+    }
 }

@@ -157,20 +157,20 @@ fun EditPlaceDialog(place: SavedPlace, onRename: (String) -> Unit, onRemove: () 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = sky.sheet, titleContentColor = sky.onSheet, textContentColor = sky.onSheetMuted,
-        title = { Text("Saved place", style = MaterialTheme.typography.titleLarge) },
+        title = { Text("Edit place", style = MaterialTheme.typography.titleLarge) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Name") },
                 placeholder = { Text(place.copy(name = null).label) },
-                supportingText = { Text("For example, Office. Leave it empty to use the place’s own name.") },
+                supportingText = { Text("Call it whatever you like. Leave it blank to go back to the original.") },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 textStyle = MaterialTheme.typography.bodyLarge,
             )
         },
-        confirmButton = { TextButton({ onRename(name) }) { Text("Save name") } },
+        confirmButton = { TextButton({ onRename(name) }) { Text("Save") } },
         dismissButton = {
             TextButton(onRemove, colors = ButtonDefaults.textButtonColors(contentColor = sky.error)) { Text("Remove") }
             TextButton(onDismiss) { Text("Cancel") }

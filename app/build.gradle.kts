@@ -16,8 +16,9 @@ android {
         applicationId = "com.elsewhere.app"
         minSdk = 31
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.5"
+        versionCode = 6
+        versionName = "0.6"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } // The map library also has emulator versions, which phones don't need.
     }
     signingConfigs {
         if (signingFile != null) create("elsewhere") {
@@ -31,6 +32,11 @@ android {
     buildTypes.configureEach {
         signingConfig = signingConfigs.findByName("elsewhere") ?: signingConfigs.getByName("debug")
     }
+    buildTypes.named("release") {
+        isMinifyEnabled = true // Leaves out unused library code. The names stay readable in crash reports.
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    }
+    packaging { jniLibs.useLegacyPackaging = true } // Compresses the map library, so updates download faster.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -47,5 +53,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("org.maplibre.gl:android-sdk:11.13.5")
     testImplementation("junit:junit:4.13.2")
 }

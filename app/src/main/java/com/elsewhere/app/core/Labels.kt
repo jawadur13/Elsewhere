@@ -10,11 +10,11 @@ import kotlin.math.roundToInt
 /** Describes the light at a place. Without a known time zone it gives no clock times. */
 fun skyLine(point: GeoPoint, zone: ZoneId?, at: Instant, use24Hour: Boolean): String {
     if (zone == null) return when (skyPhase(point, at)) {
-        SkyPhase.DAY -> "Daytime there now"
-        SkyPhase.NIGHT -> "Night there now"
+        SkyPhase.DAY -> "It’s daytime there"
+        SkyPhase.NIGHT -> "It’s night there"
         SkyPhase.DUSK -> {
             val rising = sunElevation(point, at.plusSeconds(60)) > sunElevation(point, at)
-            if (rising) "Around sunrise there now" else "Around sunset there now"
+            if (rising) "The sun’s coming up there" else "The sun’s going down there"
         }
     }
     val format = DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", Locale.ENGLISH).withZone(zone)
@@ -22,35 +22,38 @@ fun skyLine(point: GeoPoint, zone: ZoneId?, at: Instant, use24Hour: Boolean): St
     val previous = horizonCrossing(point, at, forward = false)
     val next = horizonCrossing(point, at, forward = true)
     val light = when {
-        isSunUp(point, at) -> if (next == null) "daylight all day" else "daylight until ${clock(next)}"
-        next == null -> "dark all day"
-        previous != null && Duration.between(previous, at) < Duration.between(at, next) -> "dark since ${clock(previous)}"
-        else -> "dark until ${clock(next)}"
+        isSunUp(point, at) -> if (next == null) "the sun’s up all day" else "sunset at ${clock(next)}"
+        next == null -> "no sun today"
+        previous != null && Duration.between(previous, at) < Duration.between(at, next) -> "sun went down at ${clock(previous)}"
+        else -> "sunrise at ${clock(next)}"
     }
     return "${clock(at)} there, $light"
 }
 
 fun accuracyNote(meters: Float): String {
     val distance = if (meters < 1_000) "${meters.roundToInt()} m" else "${(meters / 1_000).roundToInt()} km"
-    return if (meters <= 100) "Found, exact to about $distance"
-    else "Only exact to about $distance. For a closer fix, try again near a window."
+    return if (meters <= 100) "Got it, give or take $distance"
+    else "This could be off by $distance. Try again near a window to get closer."
 }
 
 fun runningLabel(elapsedMillis: Long): String {
     val minutes = elapsedMillis / 60_000
     return when {
         minutes < 1 -> "On"
-        minutes < 60 -> "On, $minutes min"
-        else -> "On, ${minutes / 60} h ${minutes % 60} min"
+        minutes < 60 -> "On for $minutes min"
+        else -> "On for ${minutes / 60} h ${minutes % 60} min"
     }
 }
 
-private val SOURCES = linkedMapOf("gps" to "GPS", "network" to "network", "fused" to "fused", "google" to "Google")
+private val SOURCES = linkedMapOf(
+    "gps" to "GPS", "network" to "network location", "fused" to "Android’s own location", "google" to "Google’s location",
+)
 
-fun sourcesTitle(failed: Set<String>): String =
-    if (failed.isEmpty()) "All ${SOURCES.size} location sources working"
-    else "${SOURCES.size - failed.size} of ${SOURCES.size} location sources working"
+fun sourcesTitle(failed: Set<String>): String = if (failed.isEmpty()) "It’s working" else "Only partly working"
 
-fun sourcesDetail(failed: Set<String>): String =
-    if (failed.isEmpty()) "GPS, network, fused and Google"
-    else "Not working: " + SOURCES.filterKeys(failed::contains).values.joinToString()
+fun sourcesDetail(failed: Set<String>): String {
+    if (failed.isEmpty()) return "Apps that ask where you are will get this place"
+    val names = SOURCES.filterKeys(failed::contains).values.toList()
+    val list = if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString() + " and " + names.last()
+    return "Couldn’t change $list. Some apps may still see where you really are."
+}

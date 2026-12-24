@@ -1,6 +1,7 @@
 package com.elsewhere.app.core
 
 import java.math.BigDecimal
+import kotlin.math.IEEErem
 import kotlin.math.round
 
 data class GeoPoint(val latitude: Double, val longitude: Double) {
@@ -12,6 +13,10 @@ data class GeoPoint(val latitude: Double, val longitude: Double) {
 
     private fun plain(value: Double) = BigDecimal(value.toString()).toPlainString()
 }
+
+/** Dragging a map around the world can push its longitude past 180. */
+fun mapPoint(latitude: Double, longitude: Double): GeoPoint =
+    GeoPoint(latitude.coerceIn(-90.0, 90.0), longitude.IEEErem(360.0)).rounded()
 
 private val COORDINATES = Regex("""\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)(-?\d+(?:\.\d+)?)\s*""")
 

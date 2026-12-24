@@ -30,38 +30,42 @@ class LabelsTest {
 
     @Test fun daylightLineUsesTheTimeThere() {
         val line = skyLine(paris.point, paris.zone, now, use24Hour = false)
-        assertTrue(line, line.startsWith("11:04 am there, daylight until 4:5"))
+        assertTrue(line, line.startsWith("11:04 am there, sunset at 4:5"))
     }
 
     @Test fun darkLineLooksBackThenAhead() {
         val evening = skyLine(tokyo.point, tokyo.zone, now, use24Hour = true)
-        assertTrue(evening, evening.startsWith("19:04 there, dark since 16:3"))
+        assertTrue(evening, evening.startsWith("19:04 there, sun went down at 16:3"))
         val morning = skyLine(tokyo.point, tokyo.zone, Instant.parse("2026-12-23T19:00:00Z"), use24Hour = true)
-        assertTrue(morning, morning.startsWith("04:00 there, dark until 06:4"))
+        assertTrue(morning, morning.startsWith("04:00 there, sunrise at 06:4"))
     }
 
     @Test fun unknownTimeZoneIsNotGuessed() {
-        assertEquals("Night there now", skyLine(tokyo.point, null, now, use24Hour = false))
-        assertEquals("Daytime there now", skyLine(paris.point, null, now, use24Hour = false))
-        assertEquals("Around sunset there now", skyLine(paris.point, null, Instant.parse("2026-12-23T16:00:00Z"), false))
+        assertEquals("It’s night there", skyLine(tokyo.point, null, now, use24Hour = false))
+        assertEquals("It’s daytime there", skyLine(paris.point, null, now, use24Hour = false))
+        assertEquals("The sun’s going down there", skyLine(paris.point, null, Instant.parse("2026-12-23T16:00:00Z"), false))
     }
 
     @Test fun saysHowExactTheFoundLocationIs() {
-        assertEquals("Found, exact to about 12 m", accuracyNote(12.4f))
-        assertEquals("Found, exact to about 100 m", accuracyNote(100f))
-        assertEquals("Only exact to about 850 m. For a closer fix, try again near a window.", accuracyNote(850f))
-        assertEquals("Only exact to about 2 km. For a closer fix, try again near a window.", accuracyNote(1_800f))
+        assertEquals("Got it, give or take 12 m", accuracyNote(12.4f))
+        assertEquals("Got it, give or take 100 m", accuracyNote(100f))
+        assertEquals("This could be off by 850 m. Try again near a window to get closer.", accuracyNote(850f))
+        assertEquals("This could be off by 2 km. Try again near a window to get closer.", accuracyNote(1_800f))
     }
 
     @Test fun runningTime() {
         assertEquals("On", runningLabel(59_000))
-        assertEquals("On, 12 min", runningLabel(12 * 60_000L))
-        assertEquals("On, 1 h 5 min", runningLabel(65 * 60_000L))
+        assertEquals("On for 12 min", runningLabel(12 * 60_000L))
+        assertEquals("On for 1 h 5 min", runningLabel(65 * 60_000L))
     }
 
     @Test fun sourceSummary() {
-        assertEquals("All 4 location sources working", sourcesTitle(emptySet()))
-        assertEquals("3 of 4 location sources working", sourcesTitle(setOf("google")))
-        assertEquals("Not working: GPS, Google", sourcesDetail(setOf("google", "gps")))
+        assertEquals("It’s working", sourcesTitle(emptySet()))
+        assertEquals("Only partly working", sourcesTitle(setOf("google")))
+        assertEquals("Couldn’t change Google’s location. Some apps may still see where you really are.", sourcesDetail(setOf("google")))
+        assertEquals(
+            "Couldn’t change GPS, network location and Google’s location. Some apps may still see where you really are.",
+            sourcesDetail(setOf("google", "network", "gps")),
+        )
     }
 }

@@ -46,6 +46,13 @@ class SavedPlacesTest {
         assertEquals("Tokyo", saved.titleOf(tokyo))
     }
 
+    @Test fun youAreInACityButAtAPlaceYouNamed() {
+        val saved = emptyList<SavedPlace>().adding(office, "Office").saving(tokyo)
+        assertEquals("Your phone thinks you’re at", saved.leadFor(office))
+        assertEquals("Your phone thinks you’re in", saved.leadFor(tokyo))
+        assertEquals("Your phone thinks you’re at", saved.leadFor(GeoPoint(10.0, 10.0)))
+    }
+
     @Test fun addsAPlaceWithItsName() {
         assertEquals(listOf(SavedPlace(home, "Home")), emptyList<SavedPlace>().adding(home, " Home "))
         assertEquals(listOf(SavedPlace(home)), emptyList<SavedPlace>().adding(home, ""))

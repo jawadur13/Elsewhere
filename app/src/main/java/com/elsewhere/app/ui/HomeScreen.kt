@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,14 +46,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.elsewhere.app.R
 import com.elsewhere.app.core.GeoPoint
 import com.elsewhere.app.core.QUICK_PLACES
 import com.elsewhere.app.core.SavedPlace
 import com.elsewhere.app.core.adding
 import com.elsewhere.app.core.at
+import com.elsewhere.app.core.leadFor
 import com.elsewhere.app.core.parseCoordinates
 import com.elsewhere.app.core.placeAt
 import com.elsewhere.app.core.removing
@@ -70,6 +75,9 @@ import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.update.UpdateState
 import java.time.Instant
 import kotlinx.coroutines.delay
+
+/** Which box a place picked on the map goes into. */
+private enum class MapFor { HOME, ADD }
 
 /** Something the user has to fix, with a button to the screen where they can fix it. */
 data class Notice(val title: String, val detail: String, val action: String, val open: () -> Unit)
@@ -98,6 +106,9 @@ fun HomeScreen(
     if (typed != null) lastValid = typed
     var editing by remember { mutableStateOf<SavedPlace?>(null) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
+    var addName by rememberSaveable { mutableStateOf("") }
+    var addText by rememberSaveable { mutableStateOf("") }
+    var mapFor by rememberSaveable { mutableStateOf<MapFor?>(null) }
     LaunchedEffect(session.running) { if (!session.running) changing = false }
 
     val picking = !session.running || changing
@@ -116,15 +127,27 @@ fun HomeScreen(
                 onDismiss = { editing = null },
             )
         }
+        mapFor?.let { target ->
+            MapPicker(
+                start = parseCoordinates(addText).takeIf { target == MapFor.ADD } ?: shown,
+                nameOf = { saved.at(it)?.label ?: placeAt(it)?.name },
+                onPick = { if (target == MapFor.ADD) addText = it.asText() else text = it.asText(); mapFor = null },
+                onClose = { mapFor = null },
+            )
+            return@SkyTheme
+        }
         if (addOpen) AddPlaceDialog(
-            saved, session.running, locate,
+            addName, { addName = it }, addText, { addText = it }, saved, session.running, locate,
+            onMap = { mapFor = MapFor.ADD },
             onSave = { point, name -> onSavedChange(saved.adding(point, name)); text = point.asText(); addOpen = false },
             onDismiss = { addOpen = false },
         )
+        if (!addOpen && editing == null && notice == null && !session.running) {
+            UpdateDialog(update, onUpdate, onInstallUpdate, onUpdateLater)
+        }
         BoxWithConstraints(Modifier.fillMaxSize().background(sky.sheet).imePadding()) {
             // Small screens, landscape, an open keyboard and notices scroll instead of squeezing the sky.
-            val offerUpdate = !session.running && notice == null && update != UpdateState.None
-            val compact = maxHeight < 680.dp || (picking && notice != null) || offerUpdate
+            val compact = maxHeight < 740.dp || (picking && notice != null)
             val scroll = rememberScrollState()
             // Always scrollable: adding the scroll only when the keyboard opens cuts the text box off from
             // key events, so backspace stops working.
@@ -137,7 +160,7 @@ fun HomeScreen(
                     modifier = if (compact) Modifier.height(150.dp) else Modifier.weight(1f),
                 )
                 PlaceBand(
-                    lead = if (!session.running) null else if (picking) "Move to" else "Your phone says you’re in",
+                    lead = if (!session.running) null else if (picking) "Move to" else saved.leadFor(shown),
                     title = saved.titleOf(shown),
                     line = skyLine(shown, placeAt(shown)?.zone, now, use24Hour),
                 ) {
@@ -155,10 +178,10 @@ fun HomeScreen(
                     ) {
                         if (picking) {
                             if (notice != null) NoticeCard(notice)
-                            if (offerUpdate) UpdateCard(update, onUpdate, onInstallUpdate, onUpdateLater)
                             Picker(
                                 saved = saved,
-                                onAdd = { addOpen = true },
+                                onAdd = { addName = ""; addText = ""; addOpen = true },
+                                onMap = { mapFor = MapFor.HOME },
                                 onEdit = { editing = it },
                                 text = text,
                                 onText = { text = it },
@@ -195,6 +218,7 @@ private fun rememberNow(): Instant {
 private fun Picker(
     saved: List<SavedPlace>,
     onAdd: () -> Unit,
+    onMap: () -> Unit,
     onEdit: (SavedPlace) -> Unit,
     text: String,
     onText: (String) -> Unit,
@@ -219,7 +243,7 @@ private fun Picker(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
         label = { Text("Latitude, longitude") },
         isError = !valid,
-        supportingText = if (valid) null else ({ Text("Use two numbers, like 48.8566, 2.3522") }),
+        supportingText = if (valid) null else ({ Text("That doesn’t look right. Try something like 48.8566, 2.3522") }),
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge,
         shape = RoundedCornerShape(14.dp),
@@ -229,6 +253,9 @@ private fun Picker(
             focusedContainerColor = sky.field, unfocusedContainerColor = sky.field, errorContainerColor = sky.field,
         ),
     )
+    Column(Modifier.padding(horizontal = 24.dp)) {
+        SecondaryButton("Pick on the map", R.drawable.ic_map) { focus.clearFocus(); onMap() }
+    }
     if (stable != null) {
         Row(
             Modifier
@@ -237,7 +264,7 @@ private fun Picker(
             Arrangement.spacedBy(16.dp),
             Alignment.CenterVertically,
         ) {
-            Label("Extra stable mode", "Pauses Wi-Fi and Bluetooth scanning until you stop", Modifier.weight(1f))
+            Label("Extra stable mode", "Turn this on if your location jumps around. It pauses Wi-Fi and Bluetooth scanning.", Modifier.weight(1f))
             Switch(
                 checked = stable,
                 onCheckedChange = null,
@@ -249,7 +276,7 @@ private fun Picker(
         }
     }
     Actions {
-        if (onCancel != null) SecondaryButton("Keep current place", onCancel)
+        if (onCancel != null) SecondaryButton("Stay here", onClick = onCancel)
         PrimaryButton(action, enabled = valid) { focus.clearFocus(); onAction() }
     }
 }
@@ -269,26 +296,26 @@ private fun Running(session: SessionState, onOpenLocationSettings: () -> Unit, o
             Divider()
             if (stuck.isEmpty()) {
                 Label(
-                    "Scanning paused", "Wi-Fi and Bluetooth go back to how they were when you stop",
+                    "Wi-Fi and Bluetooth scanning are paused", "They’ll go back to how you had them when you stop",
                     Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
                 )
             } else {
                 Label(
-                    "${stuck.joinToString(" and ")} scanning couldn’t be paused", "Tap to turn it off in Location settings",
+                    "Couldn’t pause ${stuck.joinToString(" and ")} scanning", "Tap here to turn it off yourself",
                     Modifier.clickable(onClick = onOpenLocationSettings).padding(horizontal = 24.dp, vertical = 14.dp),
                 )
             }
             if (ManagedSetting.LOCATION_ACCURACY in session.needsManual) {
                 Divider()
                 Label(
-                    "Google Location Accuracy not changed", "If the location jumps, tap to turn it off yourself",
+                    "Elsewhere can’t switch off Google Location Accuracy", "If your location jumps around, tap here to do it yourself",
                     Modifier.clickable(onClick = onOpenLocationSettings).padding(horizontal = 24.dp, vertical = 14.dp),
                 )
             }
         }
     }
     Actions {
-        SecondaryButton("Change place", onChange)
+        SecondaryButton("Change place", onClick = onChange)
         PrimaryButton("Stop", onClick = onStop)
     }
 }
@@ -305,7 +332,7 @@ private fun NoticeCard(notice: Notice) {
         Arrangement.spacedBy(12.dp),
     ) {
         Label(notice.title, notice.detail)
-        SecondaryButton(notice.action, notice.open)
+        SecondaryButton(notice.action, onClick = notice.open)
     }
 }
 
@@ -319,17 +346,20 @@ internal fun Label(title: String, detail: String, modifier: Modifier = Modifier)
 private fun Divider() = HorizontalDivider(Modifier.padding(horizontal = 24.dp), color = LocalSky.current.line)
 
 @Composable
-private fun Actions(content: @Composable () -> Unit) =
+internal fun Actions(content: @Composable () -> Unit) =
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Arrangement.spacedBy(10.dp)) { content() }
 
 @Composable
-private fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) = Button(
+internal fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) = Button(
     onClick, Modifier.fillMaxWidth().heightIn(min = 64.dp), enabled, RoundedCornerShape(20.dp),
 ) { Text(text, style = MaterialTheme.typography.titleLarge) }
 
 @Composable
-private fun SecondaryButton(text: String, onClick: () -> Unit) = OutlinedButton(
+private fun SecondaryButton(text: String, icon: Int? = null, onClick: () -> Unit) = OutlinedButton(
     onClick, Modifier.fillMaxWidth().heightIn(min = 52.dp),
     shape = RoundedCornerShape(18.dp),
     border = BorderStroke(2.dp, LocalSky.current.fieldLine),
-) { Text(text, color = LocalSky.current.onSheet, style = MaterialTheme.typography.titleMedium) }
+) {
+    if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(20.dp), LocalSky.current.onSheet)
+    Text(text, color = LocalSky.current.onSheet, style = MaterialTheme.typography.titleMedium)
+}

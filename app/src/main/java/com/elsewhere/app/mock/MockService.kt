@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.elsewhere.app.MainActivity
 import com.elsewhere.app.R
 import com.elsewhere.app.core.GeoPoint
+import com.elsewhere.app.core.leadFor
 import com.elsewhere.app.core.titleOf
 import com.elsewhere.app.places.SavedPlacesStore
 import com.elsewhere.app.settings.ManagedSetting
@@ -86,7 +87,7 @@ class MockService : Service() {
             while (scope.isActive) {
                 engine.publish(point)
                 if (engine.allFailed) {
-                    error = "None of the location sources could be used. ${engine.errors.values.first()}"
+                    error = "Android wouldn’t let Elsewhere change your location. ${engine.errors.values.first()}"
                     break
                 }
                 mutableState.value = SessionState(true, point, startedAt, stableMode, engine.errors.keys, manual)
@@ -99,7 +100,7 @@ class MockService : Service() {
             withContext(NonCancellable) {
                 engine.stop()
                 val notRestored = runCatching { settings.restoreAll() }.getOrElse {
-                    error = "Your scanning settings may not be back to how they were. ${it.message}"
+                    error = "Check your Wi-Fi and Bluetooth scanning. They may not be how you left them. ${it.message}"
                     emptySet()
                 }
                 if (wakeLock.isHeld) wakeLock.release()
@@ -125,7 +126,7 @@ class MockService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel("session", "Active location", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel("session", "Fake location on", NotificationManager.IMPORTANCE_LOW),
         )
         val stop = PendingIntent.getService(
             this, 0, Intent(this, MockService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
@@ -136,7 +137,7 @@ class MockService : Service() {
         return NotificationCompat.Builder(this, "session")
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(getColor(R.color.evening))
-            .setContentTitle("Your phone says you’re in ${SavedPlacesStore(this).load().titleOf(point).replace("\n", ", ")}")
+            .setContentTitle(SavedPlacesStore(this).load().run { "${leadFor(point)} ${titleOf(point).replace("\n", ", ")}" })
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(0, "Stop", stop)
