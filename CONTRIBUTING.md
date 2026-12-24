@@ -15,6 +15,7 @@ These won't be merged:
 - Hiding the fake location from other apps, or getting around their checks
 - VPN features, or anything that changes the IP address
 - Ads, tracking or accounts
+- Changes to the website in `site`. The maintainer looks after that alone. If you spot a mistake on it, open an issue
 
 These need an issue first: a new permission, library or online service, and any change to the in-app updater, signing or the files in `.github`.
 

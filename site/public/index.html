@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-phase="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elsewhere, a fake location app for Android</title>
+<meta name="description" content="A free, open source Android app that gives your phone a location you choose. Pick a place or follow a route. No root, no ads, no account.">
+<link rel="canonical" href="https://elsewhere.jawadurrafid.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Elsewhere, a fake location app for Android">
+<meta property="og:description" content="Give your phone a location you choose. Free and open source, with no root, ads or account.">
+<meta property="og:url" content="https://elsewhere.jawadurrafid.com/">
+<meta property="og:image" content="https://elsewhere.jawadurrafid.com/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8ccbea">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/gabarito-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="hero" id="top">
+  <nav class="nav wrap" aria-label="Main">
+    <a class="wordmark" href="#top" aria-label="Elsewhere">elsewher<span>e</span></a>
+    <div class="nav-links">
+      <a href="#places">Places</a>
+      <a href="#routes">Routes</a>
+      <a href="#setup">Setup</a>
+      <a href="#questions">Questions</a>
+      <a class="always" href="https://github.com/jawadur13/Elsewhere">GitHub</a>
+    </div>
+  </nav>
+  <div class="sky" aria-hidden="true">
+    <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+    <span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span>
+    <div class="disc"></div>
+  </div>
+  <div class="band">
+    <div class="wrap hero-grid">
+      <div>
+        <h1 class="lines"><span class="line"><span data-line>Your phone thinks</span></span> <span class="line"><span data-line>you’re in&nbsp;<span id="place">Tokyo</span></span></span></h1>
+        <p class="lead" data-load>Elsewhere is a free Android app that gives your phone a location you choose, for testing apps and for privacy.</p>
+        <div class="get" data-load>
+          <a class="button" href="https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk">Download the app</a>
+          <p>12&nbsp;MB, for Android&nbsp;12 or newer</p>
+        </div>
+      </div>
+      <div class="picker js-only" data-load>
+        <p class="skyline" id="skyline" aria-live="polite">Pick a place and this page takes on its sky.</p>
+        <div class="pills" id="pills" role="group" aria-label="Pick a place">
+          <button type="button" data-place="tokyo" aria-pressed="true">Tokyo</button>
+          <button type="button" data-place="paris" aria-pressed="false">Paris</button>
+          <button type="button" data-place="new-york" aria-pressed="false">New York</button>
+          <button type="button" data-place="london" aria-pressed="false">London</button>
+          <button type="button" data-place="istanbul" aria-pressed="false">Istanbul</button>
+          <button type="button" data-place="dubai" aria-pressed="false">Dubai</button>
+          <button type="button" data-place="singapore" aria-pressed="false">Singapore</button>
+          <button type="button" data-place="sydney" aria-pressed="false">Sydney</button>
+          <button type="button" data-place="cairo" aria-pressed="false">Cairo</button>
+          <button type="button" data-place="sao-paulo" aria-pressed="false">São Paulo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="places" id="places">
+  <div class="wrap opener">
+    <h2 data-reveal>Pick any place on&nbsp;Earth</h2>
+    <div class="two">
+      <p data-reveal>Search by name, slide the map under the pin, or type coordinates. Save the spots you use most and they’re one tap away. The last 20 are kept for you.</p>
+      <p data-reveal>These ten cities are built in. <span class="js-only">Right now, the ones up top are in daylight and the ones below are in the dark. Tap one and this page takes on its sky, the way the app does.</span></p>
+    </div>
+  </div>
+  <div class="globe" id="globe">
+    <div class="half light"><h3>In daylight now</h3><ul class="discs" id="light">
+      <li><button type="button" data-place="new-york"><img src="/img/map-new-york.webp" alt="" width="440" height="440" loading="lazy"><b>New York</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="sao-paulo"><img src="/img/map-sao-paulo.webp" alt="" width="440" height="440" loading="lazy"><b>São Paulo</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="london"><img src="/img/map-london.webp" alt="" width="440" height="440" loading="lazy"><b>London</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="paris"><img src="/img/map-paris.webp" alt="" width="440" height="440" loading="lazy"><b>Paris</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="istanbul"><img src="/img/map-istanbul.webp" alt="" width="440" height="440" loading="lazy"><b>Istanbul</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="cairo"><img src="/img/map-cairo.webp" alt="" width="440" height="440" loading="lazy"><b>Cairo</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="dubai"><img src="/img/map-dubai.webp" alt="" width="440" height="440" loading="lazy"><b>Dubai</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="singapore"><img src="/img/map-singapore.webp" alt="" width="440" height="440" loading="lazy"><b>Singapore</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="tokyo"><img src="/img/map-tokyo.webp" alt="" width="720" height="720" loading="lazy"><b>Tokyo</b><span class="clock"></span></button></li>
+      <li><button type="button" data-place="sydney"><img src="/img/map-sydney.webp" alt="" width="440" height="440" loading="lazy"><b>Sydney</b><span class="clock"></span></button></li>
+    </ul></div>
+    <div class="half dark"><h3>In the dark now</h3><ul class="discs" id="dark"></ul></div>
+  </div>
+</section>
+
+<section class="routes wrap" id="routes">
+  <div class="route-top">
+    <h2 data-reveal>Or send it for a&nbsp;walk</h2>
+    <p data-reveal>Tap dots on the map, choose a speed, and your phone moves from one to the next in straight lines. Pause whenever you like, or let it turn back at the end and keep going.</p>
+  </div>
+  <figure class="route" id="route" data-reveal>
+    <picture>
+      <source media="(max-width: 47.99em)" srcset="/img/route-tall.webp" width="800" height="900">
+      <img src="/img/route-wide.webp" width="1800" height="760" loading="lazy" alt="A map of Paris with a route from the Eiffel Tower, past the Place de la Concorde and the Louvre, to Notre-Dame">
+    </picture>
+    <svg class="wide" viewBox="0 0 1800 760" aria-hidden="true"><path class="track" d="M140 421 784 156 1151 325 1477 618"/><g class="dots"><circle cx="140" cy="421" r="13"/><circle cx="784" cy="156" r="13"/><circle cx="1151" cy="325" r="13"/><circle cx="1477" cy="618" r="13"/></g><circle class="mover" cx="1151" cy="325" r="30"/></svg>
+    <svg class="tall" viewBox="0 0 800 900" aria-hidden="true"><path class="track" d="M82 464 389 338 563 419 718 558"/><g class="dots"><circle cx="82" cy="464" r="13"/><circle cx="389" cy="338" r="13"/><circle cx="563" cy="419" r="13"/><circle cx="718" cy="558" r="13"/></g><circle class="mover" cx="563" cy="419" r="30"/></svg>
+  </figure>
+  <div class="speeds" data-reveal>
+    <div class="pills" role="group" aria-label="Speed" id="speeds">
+      <button type="button" data-kmh="5" aria-pressed="true">Walk</button>
+      <button type="button" data-kmh="10" aria-pressed="false">Run</button>
+      <button type="button" data-kmh="18" aria-pressed="false">Bike</button>
+      <button type="button" data-kmh="40" aria-pressed="false">Car</button>
+    </div>
+    <p class="lead" id="routeline" aria-live="polite">4.7&nbsp;km at 5&nbsp;km/h, about 56&nbsp;min</p>
+  </div>
+</section>
+
+<section class="on">
+  <div class="wrap on-grid">
+    <div class="on-text">
+      <h2 data-reveal>On until you press&nbsp;Stop</h2>
+      <ul class="points">
+        <li data-reveal>Apps that ask where you are get the place you picked.</li>
+        <li data-reveal>It keeps going when the screen is off.</li>
+        <li data-reveal>Stop it in the app, or straight from the notification.</li>
+        <li data-reveal>Set a timer, and it takes you back to your real location by itself.</li>
+        <li data-reveal>If your location jumps around, Extra stable mode pauses Wi-Fi and Bluetooth scanning. Turning that on needs a computer, just once.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <img data-reveal src="/img/app-on.webp" width="720" height="1453" loading="lazy" alt="Elsewhere on a phone. A moon over dark blue bands of sky, and the words: Your phone thinks you’re in Tokyo. 6:33 pm there, sun went down at 4:33 pm. It’s working.">
+      <img data-reveal src="/img/app-stable.webp" width="720" height="1453" loading="lazy" alt="The same screen with Extra stable mode on. It says Wi-Fi and Bluetooth scanning are paused and will go back to how you had them when you stop.">
+    </div>
+  </div>
+</section>
+
+<section class="setup wrap" id="setup">
+  <div class="setup-head">
+    <h2 data-reveal>Set it up once</h2>
+    <p data-reveal>You don’t need root. The app walks you through these steps too.</p>
+    <fieldset class="js-only" data-reveal>
+      <legend>Which phone do you have?</legend>
+      <div class="pills" id="brands">
+        <label><input type="radio" name="brand" value="xiaomi">Xiaomi, Redmi or POCO</label>
+        <label><input type="radio" name="brand" value="samsung">Samsung</label>
+        <label><input type="radio" name="brand" value="other" checked>Another phone</label>
+      </div>
+    </fieldset>
+  </div>
+  <ol class="steps">
+    <li data-reveal><h3>Install the app</h3><p>Download Elsewhere on your phone and open the file. If Android asks, let your browser install apps.</p></li>
+    <li data-reveal><h3>Let it use your location</h3><p>Pick “While using the app” and keep “Precise” on. It can’t change your location without this.</p></li>
+    <li data-reveal><h3>Turn on Developer options</h3>
+      <p data-brand="other">Open Settings, then About phone. Find “Build number” and tap it 7 times.</p>
+      <p data-brand="samsung">Open Settings, About phone, then Software information. Tap “Build number” 7 times.</p>
+      <p data-brand="xiaomi">Open Settings, then About phone. Tap “OS version” 7 times. On older phones it’s called “MIUI version”.</p></li>
+    <li data-reveal><h3>Pick Elsewhere</h3><p>In Developer options, scroll down to “Select mock location app” and pick Elsewhere. Now choose a place and tap Start.</p></li>
+  </ol>
+</section>
+
+<section class="questions" id="questions">
+  <div class="wrap">
+    <h2 data-reveal>Good to know</h2>
+    <div class="answers">
+      <div data-reveal><h3>Can apps tell it’s fake?</h3><p>Yes. Android marks the location as a mock one, and Elsewhere doesn’t hide that. Some apps may refuse to work.</p></div>
+      <div data-reveal><h3>Does it change my IP address?</h3><p>No. It isn’t a VPN, so websites can still guess your area from your internet connection.</p></div>
+      <div data-reveal><h3>Which phones does it work on?</h3><p>Android 12 or newer. It’s an early version, tried so far on one phone: a Redmi Note 11 Pro+ 5G with Android 13. If something breaks on yours, <a href="https://github.com/jawadur13/Elsewhere/issues/new/choose">tell us on GitHub</a>.</p></div>
+      <div data-reveal><h3>What does it send, and where?</h3><p>Your saved places stay on your phone. The map comes from OpenFreeMap, which sees the area you look at. Search uses OpenStreetMap’s Nominatim, which sees what you type. New versions come from GitHub. Each of them can see your IP address.</p></div>
+      <div data-reveal><h3>What about Google Maps Timeline?</h3><p>Timeline and location sharing may record or show the fake place. Pause them first if that matters to you.</p></div>
+      <div data-reveal><h3>My real location hasn’t come back</h3><p>This can happen if your phone closes Elsewhere while it’s on. Open the app, press Start, then Stop.</p></div>
+      <div data-reveal><h3>What does it cost?</h3><p>Nothing. There are no ads and no account, and the code is open for anyone to read, change and share.</p></div>
+      <div data-reveal><h3>How do I get updates?</h3><p>Elsewhere tells you when a new version is out. Tap Update and confirm. Your saved places stay.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="end">
+  <div class="end-sky" aria-hidden="true"><div class="disc"></div></div>
+  <div class="end-call"><h2 class="wrap" data-reveal>Go&nbsp;elsewher<span class="raised">e</span></h2></div>
+  <div class="end-ground">
+    <div class="wrap">
+      <div class="end-row">
+        <a class="button" href="https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk">Download the app</a>
+        <ul class="end-links">
+          <li><a href="https://github.com/jawadur13/Elsewhere">Code on GitHub</a></li>
+          <li><a href="https://github.com/jawadur13/Elsewhere/releases">All versions</a></li>
+          <li><a href="https://github.com/jawadur13/Elsewhere/issues/new/choose">Report a problem</a></li>
+          <li><a href="https://github.com/jawadur13/Elsewhere/blob/main/LICENSE">MIT License</a></li>
+        </ul>
+      </div>
+      <p class="credits">Maps from <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. This page has no ads and no trackers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

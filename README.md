@@ -4,6 +4,8 @@ An Android app that sets your phone's location to anywhere you choose, for testi
 
 **[Download Elsewhere.apk](https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk)** (version 0.6, 12 MB, Android 12 or newer)
 
+Website: [elsewhere.jawadurrafid.com](https://elsewhere.jawadurrafid.com)
+
 This is an early test build. It has only been tried on one phone, a Redmi Note 11 Pro+ 5G with Android 13.
 
 ## What it does
@@ -61,7 +63,8 @@ On Xiaomi phones, first turn on **USB debugging (Security settings)** in Develop
 - Apps can tell that the location is a mock one, and Elsewhere doesn't hide it. Some apps may refuse to work.
 - Your IP address doesn't change. This isn't a VPN.
 - Google Maps Timeline and location sharing may record or show the fake location. Pause them first if that matters to you.
-- Long sessions haven't been tested yet.
+- The longest measured session so far is 14 minutes, 5 of them with the screen off.
+- If your phone closes Elsewhere while the fake location is on, Google Maps may stay at the fake place. Open Elsewhere, press **Start**, then **Stop**.
 
 ## Build it yourself
 
