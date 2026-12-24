@@ -12,10 +12,11 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 - Build plan: approved by the user. Tasks run one after another in the main session.
 - Milestone 1, Tasks 1–4: done and committed. The tools are in `D:\Android`.
 - Task 5 (phone tests): in progress. Google Maps follows the mock location. See `docs/findings/milestone-1.md` for what is still untested.
-- Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone. Search is still Milestone 2.
+- Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone.
 - Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
 - In-app updates (version 0.5, published): the user updated from inside the app on the phone and says it worked.
-- Version 0.6 (built and committed, **not run on a phone and not published**): map picker (MapLibre 11.13.5 with OpenFreeMap), update popup, friendlier wording. All 45 unit tests pass. The user asked for the map before the Milestone 1 review; search is still Milestone 2.
+- Version 0.6 (built and committed, **not run on a phone and not published**): map picker (MapLibre 11.13.5 with OpenFreeMap), place search (Nominatim), routes, auto stop timer, 20 recent places, setup guide, update popup, friendlier wording. All 66 unit tests pass. The user asked for these before the Milestone 1 review.
+- Not built yet from the spec: GPX import, saved named routes, Quick Settings tile, accuracy/altitude/drift controls, Shizuku.
 - The release build leaves out unused code (R8), so check the release APK itself on the phone, not only the debug one.
 - **Next step:** check 0.6 on the phone, ask the user before publishing it, then finish the Task 5 tests and review the Milestone 1 findings.
 - Installing: use `adb install -r --user 0`. Without `--user 0` the app is also installed in the phone's other profiles. Uninstalling deletes saved places and the ADB permissions, so back them up first.

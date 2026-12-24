@@ -8,28 +8,37 @@ This is an early test build. It has only been tried on one phone, a Redmi Note 1
 
 ## What it does
 
-- Sets a fixed location: pick it on a map, choose a built-in city, or type coordinates.
-- Saves places with a name. You can also save where you really are, then pick it later with one tap.
+- Sets a fixed location: search for a place, pick it on a map, choose a built-in city, or type coordinates.
+- Follows a route at the speed you choose, from walking to driving. You can pause it or let it repeat.
+- Stops by itself after a set time, if you want.
+- Saves places with a name. You can also save where you really are, then pick it later with one tap. The last 20 places you used are kept too.
 - Colours the screen like the sky at the chosen place: day, dusk or night.
 - Stops from the app or from its notification.
 - Has an optional **Extra stable mode** that pauses Wi-Fi and Bluetooth scanning until you stop.
 
-Saved places stay on your phone. The app uses the internet for two things: the map, and new versions of the app. The map comes from [OpenFreeMap](https://openfreemap.org), which can see your IP address and the area you look at. Version checks and downloads go to GitHub.
+Saved places stay on your phone. The app uses the internet for three things, and each service can see your IP address:
+
+- The map comes from [OpenFreeMap](https://openfreemap.org), which also sees the area you look at.
+- Place search uses OpenStreetMap's [Nominatim](https://nominatim.org), which also sees what you search for.
+- New versions of the app come from GitHub.
 
 ## Install
 
 1. Open the download link on your phone, then open the downloaded file. If Android asks, allow your browser to install apps.
-2. Turn on Developer options: open **Settings > About phone** and tap **Build number** 7 times. On Xiaomi phones, tap **OS version** or **MIUI version** instead.
-3. In **Developer options**, tap **Select mock location app** and choose **Elsewhere**.
-4. Open Elsewhere and allow precise location.
+2. Open Elsewhere. The setup guide takes you through the rest:
+   - Allow precise location.
+   - Turn on Developer options: open **Settings > About phone** and tap **Build number** 7 times. On Xiaomi phones, tap **OS version** or **MIUI version** instead.
+   - In **Developer options**, tap **Select mock location app** and choose **Elsewhere**.
 
 ## Use
 
-1. Choose a city or a saved place, tap **Pick on the map**, or type coordinates. To save a place with a name, tap **Add place**.
+1. Choose a city or a saved place, tap **Pick on map** to search or move the map, or type coordinates. To save a place with a name, tap **Add place**.
 2. Tap **Start**. Your phone now reports that place.
 3. Tap **Stop** to go back to your real location.
 
 To rename or remove a saved place, press and hold it.
+
+To move along a route, tap **Make a route**, tap dots on the map, choose a speed, and tap **Start moving**. You move in straight lines between the dots, not along roads.
 
 ### Updates
 
@@ -52,7 +61,7 @@ On Xiaomi phones, first turn on **USB debugging (Security settings)** in Develop
 - Apps can tell that the location is a mock one, and Elsewhere doesn't hide it. Some apps may refuse to work.
 - Your IP address doesn't change. This isn't a VPN.
 - Google Maps Timeline and location sharing may record or show the fake location. Pause them first if that matters to you.
-- Long sessions haven't been tested yet. There is no place search or route playback yet.
+- Long sessions haven't been tested yet.
 
 ## Build it yourself
 

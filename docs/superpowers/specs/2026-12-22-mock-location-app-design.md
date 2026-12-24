@@ -34,7 +34,7 @@ Redmi Note 11 Pro+ 5G, Android 13 (API 33), Xiaomi HyperOS 1.0.9.0.TKCINXM. This
 - Points are joined by straight lines.
 - Set speed in km/h; play, pause, resume, stop, and loop.
 - While paused, or after a non-looping route ends, the app keeps reporting the current point with zero speed until Stop.
-- Looping restarts from the first point, which causes a jump if the route isn't closed.
+- Changed in 0.6: a repeating route never jumps. It goes round again if it ends within 50 m of its start, and otherwise turns back.
 
 ### 2.3 Saved items
 - Favourite places, the 20 most recent places, and named routes. Stored only on the phone.
@@ -42,6 +42,9 @@ Redmi Note 11 Pro+ 5G, Android 13 (API 33), Xiaomi HyperOS 1.0.9.0.TKCINXM. This
 ### 2.4 Quick controls
 - Ongoing notification showing the current state, with Stop, plus Pause/Resume for routes.
 - Quick Settings tile that starts the last used place or stops the current session.
+
+### 2.4b Auto stop timer (added in 0.6 at the user's request)
+- Off by default; 15 min to 4 h. When the time is up, the session ends as with Stop and a notification says so.
 
 ### 2.5 Extra stable mode
 Optional; off by default. On Start it turns off the settings below, and on Stop it restores their previous values:
@@ -71,7 +74,7 @@ Native Kotlin, Jetpack Compose, single activity, single Gradle module, separated
 | `MockService` | Foreground service that owns the session and the one-second update loop | MockEngine, RoutePlayer, SettingsController |
 | `SettingsController` | Reads, changes, and restores the 3 settings | A settings backend, SnapshotStore |
 | `SnapshotStore` | Saves original setting values before any change | SharedPreferences, written synchronously |
-| `PlacesRepository` | Favourites, recents, and routes | Room. Until Milestone 2, saved places are in `SavedPlacesStore` (SharedPreferences) and must be carried over |
+| `PlacesRepository` | Favourites, recents, and routes | Room. In 0.6, saved and recent places are in `SavedPlacesStore` (SharedPreferences), which is enough for this amount of data |
 | `PlaceSearch` | Finds places by name | OpenStreetMap Nominatim |
 | `SetupChecker` | Reports setup status | Android system APIs |
 | UI screens | Map, Saved, Route editor, Setup, Settings | View models only |
