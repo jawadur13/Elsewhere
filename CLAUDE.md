@@ -14,8 +14,9 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 - Task 5 (phone tests): in progress. Google Maps follows the mock location. See `docs/findings/milestone-1.md` for what is still untested.
 - Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone. Map and search are still Milestone 2.
 - Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
-- In-app updates (version 0.5): built, and all 43 unit tests pass. Not yet checked on the phone or published.
-- **Next step:** check 0.5 on the phone, ask the user before publishing it, then finish the Task 5 tests with the user, then review the Milestone 1 findings.
+- In-app updates (version 0.5, published on GitHub at the user's request): all 43 unit tests pass. On the phone, a test build found the update on GitHub, downloaded it and opened Android's install screen. **Not seen by Claude:** the install finishing, saved places surviving it, a download that breaks off, Android refusing an APK with another key, and the exact release APK running.
+- The phone was left on a temporary test build, 0.3.9. It's signed with the permanent key, so it can update itself to 0.5.
+- **Next step:** confirm that update on the phone, then finish the Task 5 tests with the user and review the Milestone 1 findings.
 - Installing: use `adb install -r --user 0`. Without `--user 0` the app is also installed in the phone's other profiles. Uninstalling deletes saved places and the ADB permissions, so back them up first.
 - Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 
