@@ -7,18 +7,19 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 2. `docs/superpowers/specs/2026-12-22-mock-location-app-design.md`: approved design
 3. `docs/superpowers/plans/2026-12-22-elsewhere-build-plan.md`: build plan
 
-## Current status (2026-12-23)
+## Current status (2026-12-24)
 - Design and spec: approved by the user. Name: approved.
 - Build plan: approved by the user. Tasks run one after another in the main session.
 - Milestone 1, Tasks 1–4: done and committed. The tools are in `D:\Android`.
-- Task 5 (phone tests): in progress. Google Maps follows the mock location. See `docs/findings/milestone-1.md` for what is still untested.
+- Task 5 (phone tests): done on 2026-12-24 with version 0.6. Google Maps stayed on the mock location for 14 minutes, 5 of them with the screen off. See `docs/findings/milestone-1.md`.
+- Known bug, not fixed yet: if the app is killed during a session, Google Maps stays at the fake place after the app is opened again. Start then Stop clears it. The cause and likely fix are in the findings.
 - Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone.
 - Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
 - In-app updates (version 0.5, published): the user updated from inside the app on the phone and says it worked.
 - Version 0.6 (published as a full release on 2026-12-24 at the user's request, before it had run on any phone). The user then installed it on their phone, checked it and said it seems fine, without saying which parts they tried: map picker (MapLibre 11.13.5 with OpenFreeMap), place search (Nominatim), routes, auto stop timer, 20 recent places, setup guide, update popup, friendlier wording. All 66 unit tests pass. The user asked for these before the Milestone 1 review.
 - Not built yet from the spec: GPX import, saved named routes, Quick Settings tile, accuracy/altitude/drift controls, Shizuku.
 - The release build leaves out unused code (R8), so check the release APK itself on the phone, not only the debug one.
-- **Next step:** finish the Task 5 tests and review the Milestone 1 findings.
+- **Next step:** review the Milestone 1 findings with the user, then update spec sections 2.5 and 3.4 with the decisions.
 - Installing: use `adb install -r --user 0`. Without `--user 0` the app is also installed in the phone's other profiles. Uninstalling deletes saved places and the ADB permissions, so back them up first.
 - Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 

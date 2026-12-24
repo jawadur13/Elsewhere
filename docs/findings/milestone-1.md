@@ -1,43 +1,51 @@
 # Milestone 1 Findings
 
-**Status: in progress.** Only observed results are recorded here. Tested on 2026-12-23 on the target phone (Android 13, HyperOS, build V816.0.9.0.TKCINXM).
+**Status: tests done, waiting for the review.** Only observed results are recorded here. Tested on 2026-12-23 and 2026-12-24 on the target phone (Android 13, HyperOS, build V816.0.9.0.TKCINXM). The Google Maps, Extra stable mode and crash tests below used the released version 0.6.
 
-## Google Maps test
+## Google Maps test (2026-12-24)
+
+A 14-minute session in Tokyo with Extra stable mode off, and Wi-Fi scanning, Bluetooth scanning and Google Location Accuracy all on.
 
 | Check | Result |
 |---|---|
-| Maps moves to the mock location | Yes. The user saw the dot move to Tokyo |
-| Time to move | Not measured |
-| Flicker back to the real location | Not measured |
-| Still mocked after 5 minutes with the screen off | Not tested |
-| Time to return after Stop | Not measured |
-| Failed sources | None in the 0.3 and 0.4 checks: all 4 sources worked |
+| Time to move | Maps showed Tokyo in the first clear picture, 6 seconds after pressing Start. That includes switching to Maps |
+| Flicker back to the real location | None in 5 minutes with Maps open: 228 pictures, about 1.4 seconds apart, never more than 3 seconds |
+| 5 minutes with the screen off | Still in Tokyo. The USB cable was out, and the phone had started saving power (light Doze). A reading every 5 to 6 seconds showed all sources still mocked and the session running |
+| Maps after the screen was back on | Still in Tokyo when opened about a minute after unlocking. The first moment after unlocking wasn't recorded |
+| Time to return after Stop | Maps showed the real location in the first clear picture, 5 seconds after pressing Stop |
+| Failed sources | None |
 
-The sessions so far lasted 1 min 49 s and 12 s, with Wi-Fi and Bluetooth scanning off for most of that time. The planned 10-minute test with all 3 settings on hasn't been run.
+A jump shorter than the gap between two pictures or readings would have been missed.
 
-A 47-second session on 0.4 stayed on with nobody touching the phone. An earlier automated run on 0.3 went from On to Off without the script pressing Stop. A touch by the user could explain it, but this wasn't confirmed, so watch for it in the 10-minute test.
-
-## Real location after Stop
-
-On 0.4, Google's location service gave the real location within 3 seconds of a check made just after Stop (exact to about 16 m, not marked as mock). Google Maps itself wasn't timed.
+An earlier automated run on 0.3 went from On to Off without the script pressing Stop. Nothing like that happened in this session.
 
 ## Setting control
 
-| Setting | Direct | Shell (Shizuku) | Decision |
+| Setting | Direct | Shell (Shizuku) | Proposed decision |
 |---|---|---|---|
-| Wi-Fi scanning | Turning off works, confirmed by the Wi-Fi service. Turning on not yet seen | Not tested | Pending |
-| Bluetooth scanning | Turning off works. Turning on not yet seen | Not tested | Pending |
-| Google Location Accuracy | Not investigated | Not investigated | Pending |
+| Wi-Fi scanning | Works both ways: off on Start, on again after Stop. Confirmed by the Wi-Fi service | Works both ways | Direct |
+| Bluetooth scanning | Works both ways, read back from the stored setting | Works both ways, read back from the stored setting | Direct |
+| Google Location Accuracy | Not investigated | Not investigated | Manual |
 
 `WRITE_SECURE_SETTINGS` and the mock location permission were both granted by ADB without being refused.
 
-## Crash recovery
+## Crash recovery: one bug found
 
-Not tested as planned. However, Fake Traveler had left the GPS, network and fused providers mocked while it wasn't running, and opening Elsewhere cleared all three.
+The app was force-stopped during a session with Extra stable mode on, then opened again.
+
+- While the app was dead, the phone stayed in Tokyo and both scanning settings stayed off. This lasts until the app is opened again.
+- Opening the app turned both scanning settings back on and removed the fake GPS, network and fused sources.
+- **Bug:** Google Maps stayed in Tokyo. Google's location service was still in mock mode more than a minute later. Pressing Start and then Stop fixed it.
+
+**Cause:** `MockEngine.stop()` calls `setMockMode(false)`. In play-services-location 21.3.0 that call does nothing unless the same process turned mock mode on first, and a restarted app is a new process. Google's own log shows no "unmocked" entry until the Start and Stop.
+
+**Likely fix, not tested yet:** when recovering from a crash, call `setMockMode(true)` and then `setMockMode(false)`.
+
+Anything that kills the app during a session could cause this, possibly including installing an update. Only a force-stop was tested, once.
 
 ## Is Extra stable mode needed?
 
-Pending the 10-minute test.
+Not on this phone: there was no flicker with all 3 settings on. This was one session, indoors and standing still. Proposal: keep it as an option, off by default, for phones where the location jumps.
 
 ## Behaviour to review
 
