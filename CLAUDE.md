@@ -15,10 +15,10 @@ An all-in-one Android app that sets a fake location, plays routes, and switches 
 - Redesign: the user chose design A, "The sky over there" (`docs/design/redesign-options/A-sky.png`). Checked on the phone.
 - Saved places (version 0.4, installed on the phone): one-tap Save, **Add place** by name and coordinates or with **Use my current location**, rename and remove by holding a place. Checked on the phone; all 39 unit tests pass.
 - In-app updates (version 0.5, published): the user updated from inside the app on the phone and says it worked.
-- Version 0.6 (published as a full release on 2026-12-24 at the user's request, **before it had run on any phone**): map picker (MapLibre 11.13.5 with OpenFreeMap), place search (Nominatim), routes, auto stop timer, 20 recent places, setup guide, update popup, friendlier wording. All 66 unit tests pass. The user asked for these before the Milestone 1 review.
+- Version 0.6 (published as a full release on 2026-12-24 at the user's request, before it had run on any phone). The user then installed it on their phone, checked it and said it seems fine, without saying which parts they tried: map picker (MapLibre 11.13.5 with OpenFreeMap), place search (Nominatim), routes, auto stop timer, 20 recent places, setup guide, update popup, friendlier wording. All 66 unit tests pass. The user asked for these before the Milestone 1 review.
 - Not built yet from the spec: GPX import, saved named routes, Quick Settings tile, accuracy/altitude/drift controls, Shizuku.
 - The release build leaves out unused code (R8), so check the release APK itself on the phone, not only the debug one.
-- **Next step:** check 0.6 on the phone (map, search, route, timer, setup guide, a normal Start and Stop) and fix what turns up, then finish the Task 5 tests and review the Milestone 1 findings.
+- **Next step:** finish the Task 5 tests and review the Milestone 1 findings.
 - Installing: use `adb install -r --user 0`. Without `--user 0` the app is also installed in the phone's other profiles. Uninstalling deletes saved places and the ADB permissions, so back them up first.
 - Build command: `. .\tools\env.ps1`, then `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --offline --configuration-cache -q`. Leave out `--offline` after changing dependencies.
 
