@@ -7,6 +7,7 @@ data class SavedPlace(val point: GeoPoint, val name: String? = null) {
 }
 
 private const val MAX_NAME = 40
+private const val MAX_RECENT = 20
 
 fun List<SavedPlace>.at(point: GeoPoint): SavedPlace? = firstOrNull { it.point.isSameSpot(point) }
 
@@ -25,11 +26,17 @@ fun List<SavedPlace>.renaming(point: GeoPoint, name: String): List<SavedPlace> {
     return map { if (it.point.isSameSpot(point)) it.copy(name = clean) else it }
 }
 
-fun List<SavedPlace>.titleOf(point: GeoPoint): String = at(point)?.name ?: placeTitle(point)
+/** Puts a place at the front of the recent ones. Going back to it keeps the name it had. */
+fun List<SavedPlace>.visiting(point: GeoPoint, name: String?): List<SavedPlace> =
+    (listOf(SavedPlace(point, name ?: nameAt(point))) + removing(point)).take(MAX_RECENT)
+
+fun List<SavedPlace>.nameAt(point: GeoPoint): String? = firstOrNull { it.name != null && it.point.isSameSpot(point) }?.name
+
+fun List<SavedPlace>.titleOf(point: GeoPoint): String = nameAt(point) ?: placeTitle(point)
 
 /** You're in Tokyo, but at a place with a name of your own or at bare coordinates. */
 fun List<SavedPlace>.leadFor(point: GeoPoint): String =
-    if (at(point)?.name == null && placeAt(point) != null) "Your phone thinks you’re in" else "Your phone thinks you’re at"
+    if (nameAt(point) == null && placeAt(point) != null) "Your phone thinks you’re in" else "Your phone thinks you’re at"
 
 /** One place per line: coordinates, then a tab and the name if it has one. */
 fun encodePlaces(places: List<SavedPlace>): String =

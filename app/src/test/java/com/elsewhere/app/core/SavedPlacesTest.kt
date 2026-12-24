@@ -53,6 +53,25 @@ class SavedPlacesTest {
         assertEquals("Your phone thinks you’re at", saved.leadFor(GeoPoint(10.0, 10.0)))
     }
 
+    @Test fun recentPlacesKeepTheLastTwentyNewestFirst() {
+        var recent = emptyList<SavedPlace>()
+        for (i in 1..25) recent = recent.visiting(GeoPoint(i.toDouble(), 0.0), null)
+        assertEquals(20, recent.size)
+        assertEquals(GeoPoint(25.0, 0.0), recent.first().point)
+        assertEquals(GeoPoint(6.0, 0.0), recent.last().point)
+    }
+
+    @Test fun goingBackMovesAPlaceToTheFrontAndKeepsItsName() {
+        val recent = emptyList<SavedPlace>().visiting(home, "Cox’s Bazar").visiting(office, null).visiting(home, null)
+        assertEquals(listOf(SavedPlace(home, "Cox’s Bazar"), SavedPlace(office)), recent)
+    }
+
+    @Test fun aNameIsFoundEvenIfAnUnnamedCopyComesFirst() {
+        val known = listOf(SavedPlace(home), SavedPlace(home, "Cox’s Bazar"))
+        assertEquals("Cox’s Bazar", known.titleOf(home))
+        assertEquals("Your phone thinks you’re at", known.leadFor(home))
+    }
+
     @Test fun addsAPlaceWithItsName() {
         assertEquals(listOf(SavedPlace(home, "Home")), emptyList<SavedPlace>().adding(home, " Home "))
         assertEquals(listOf(SavedPlace(home)), emptyList<SavedPlace>().adding(home, ""))

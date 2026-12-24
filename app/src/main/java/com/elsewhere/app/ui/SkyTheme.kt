@@ -77,6 +77,7 @@ private val Figtree = FontFamily(
 
 private val AppTypography = Typography(
     displayLarge = TextStyle(fontFamily = Gabarito, fontWeight = FontWeight.Bold, letterSpacing = (-0.03).em),
+    headlineLarge = TextStyle(fontFamily = Gabarito, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp),
     titleLarge = TextStyle(fontFamily = Gabarito, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp),
     titleMedium = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
     bodyLarge = TextStyle(fontFamily = Figtree, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 24.sp),

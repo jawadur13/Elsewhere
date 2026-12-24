@@ -5,11 +5,16 @@ import com.elsewhere.app.core.SavedPlace
 import com.elsewhere.app.core.decodePlaces
 import com.elsewhere.app.core.encodePlaces
 
-/** Keeps saved places on this phone only. Backup is turned off in the manifest. */
+/** Keeps saved and recent places on this phone only. Backup is turned off in the manifest. */
 class SavedPlacesStore(context: Context) {
     private val prefs = context.getSharedPreferences("places", Context.MODE_PRIVATE)
 
-    fun load(): List<SavedPlace> = decodePlaces(prefs.getString("saved", null).orEmpty())
+    fun load(): List<SavedPlace> = read("saved")
+    fun save(places: List<SavedPlace>) = write("saved", places)
 
-    fun save(places: List<SavedPlace>) = prefs.edit().putString("saved", encodePlaces(places)).apply()
+    fun loadRecent(): List<SavedPlace> = read("recent")
+    fun saveRecent(places: List<SavedPlace>) = write("recent", places)
+
+    private fun read(key: String) = decodePlaces(prefs.getString(key, null).orEmpty())
+    private fun write(key: String, places: List<SavedPlace>) = prefs.edit().putString(key, encodePlaces(places)).apply()
 }

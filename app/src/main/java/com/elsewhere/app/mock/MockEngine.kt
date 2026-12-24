@@ -6,7 +6,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.location.provider.ProviderProperties
 import android.os.SystemClock
-import com.elsewhere.app.core.GeoPoint
+import com.elsewhere.app.core.Fix
 import com.google.android.gms.location.LocationServices
 import java.util.concurrent.ConcurrentHashMap
 
@@ -42,12 +42,12 @@ class MockEngine(context: Context) {
         attempt(GOOGLE) { google.setMockMode(true).addOnFailureListener { fail(GOOGLE, it) } }
     }
 
-    fun publish(point: GeoPoint) {
+    fun publish(fix: Fix) {
         providers.filterNot(failures::containsKey).forEach { name ->
-            attempt(name) { manager.setTestProviderLocation(name, location(name, point)) }
+            attempt(name) { manager.setTestProviderLocation(name, location(name, fix)) }
         }
         if (!failures.containsKey(GOOGLE)) attempt(GOOGLE) {
-            google.setMockLocation(location(LocationManager.GPS_PROVIDER, point))
+            google.setMockLocation(location(LocationManager.GPS_PROVIDER, fix))
                 .addOnFailureListener { fail(GOOGLE, it) }
         }
     }
@@ -58,13 +58,13 @@ class MockEngine(context: Context) {
         providers.forEach { name -> runCatching { manager.removeTestProvider(name) } }
     }
 
-    private fun location(provider: String, point: GeoPoint) = Location(provider).apply {
-        latitude = point.latitude
-        longitude = point.longitude
+    private fun location(provider: String, fix: Fix) = Location(provider).apply {
+        latitude = fix.point.latitude
+        longitude = fix.point.longitude
         accuracy = 5f
         altitude = 10.0
-        speed = 0f
-        bearing = 0f
+        speed = fix.speed
+        bearing = fix.bearing
         time = System.currentTimeMillis()
         elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
     }

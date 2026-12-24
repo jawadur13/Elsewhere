@@ -45,6 +45,33 @@ fun runningLabel(elapsedMillis: Long): String {
     }
 }
 
+fun distanceText(meters: Double): String = when {
+    meters < 1_000 -> "${meters.roundToInt()} m"
+    meters < 100_000 -> String.format(Locale.ENGLISH, "%.1f km", meters / 1_000)
+    else -> "${(meters / 1_000).roundToInt()} km"
+}
+
+/** Rounds up, so a countdown never says 0 minutes. */
+fun durationText(millis: Long): String {
+    val minutes = (millis + 59_999) / 60_000
+    return when {
+        millis < 60_000 -> "under a minute"
+        minutes < 60 -> "$minutes min"
+        minutes % 60 == 0L -> "${minutes / 60} h"
+        else -> "${minutes / 60} h ${minutes % 60} min"
+    }
+}
+
+fun travelMillis(meters: Double, kmh: Double): Long = (meters / (kmh / 3.6) * 1_000).toLong()
+
+fun routeLine(meters: Double, kmh: Double): String {
+    val time = travelMillis(meters, kmh)
+    if (time < 60_000) return "${distanceText(meters)}, ${durationText(time)}"
+    return "${distanceText(meters)}, about ${durationText((time + 30_000) / 60_000 * 60_000)}"
+}
+
+fun stopsIn(millis: Long): String = "Stops in ${durationText(millis)}"
+
 private val SOURCES = linkedMapOf(
     "gps" to "GPS", "network" to "network location", "fused" to "Android’s own location", "google" to "Google’s location",
 )

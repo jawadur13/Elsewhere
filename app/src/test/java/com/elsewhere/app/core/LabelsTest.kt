@@ -59,6 +59,20 @@ class LabelsTest {
         assertEquals("On for 1 h 5 min", runningLabel(65 * 60_000L))
     }
 
+    @Test fun routeSummary() {
+        assertEquals("850 m, about 10 min", routeLine(850.0, 5.0))
+        assertEquals("3.2 km, about 38 min", routeLine(3_200.0, 5.0))
+        assertEquals("120 km, about 3 h", routeLine(120_000.0, 40.0))
+        assertEquals("50 m, under a minute", routeLine(50.0, 5.0))
+    }
+
+    @Test fun timerText() {
+        assertEquals("Stops in under a minute", stopsIn(20_000))
+        assertEquals("Stops in 12 min", stopsIn(11 * 60_000L + 5_000))
+        assertEquals("Stops in 1 h 5 min", stopsIn(65 * 60_000L))
+        assertEquals("Stops in 2 h", stopsIn(120 * 60_000L))
+    }
+
     @Test fun sourceSummary() {
         assertEquals("It’s working", sourcesTitle(emptySet()))
         assertEquals("Only partly working", sourcesTitle(setOf("google")))

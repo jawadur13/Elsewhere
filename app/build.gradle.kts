@@ -55,4 +55,5 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("org.maplibre.gl:android-sdk:11.13.5")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303") // Android has its own copy, but unit tests run without it.
 }

@@ -75,27 +75,34 @@ fun SaveButton(saved: Boolean, enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Add place, then saved places, then the built-in cities that aren't saved. */
+/** Add place, then saved places, recent ones, and the built-in cities that are in neither. */
 @Composable
 fun PlaceChips(
     saved: List<SavedPlace>,
+    recent: List<SavedPlace>,
     selected: GeoPoint?,
     onAdd: () -> Unit,
     onPick: (GeoPoint) -> Unit,
     onEdit: (SavedPlace) -> Unit,
+    onRecent: (SavedPlace) -> Unit,
 ) {
     val scroll = rememberScrollState()
     val newest = saved.firstOrNull()?.point
     LaunchedEffect(newest) { scroll.animateScrollTo(0) }
     val savedHere = selected?.let(saved::at)
-    val cityHere = if (savedHere == null) selected?.let { placeAt(it) } else null
+    val others = recent.filter { saved.at(it.point) == null }
+    val recentHere = if (savedHere == null) selected?.let(others::at) else null
+    val cityHere = if (savedHere == null && recentHere == null) selected?.let { placeAt(it) } else null
     Row(Modifier.horizontalScroll(scroll).padding(horizontal = 24.dp), Arrangement.spacedBy(8.dp)) {
         AddChip(onAdd)
         saved.forEach { place ->
-            Chip(place.label, place == savedHere, onClick = { onPick(place.point) }, onLongClick = { onEdit(place) })
+            Chip(place.label, place == savedHere, R.drawable.ic_bookmark_filled, { onEdit(place) }, "Rename or remove") { onPick(place.point) }
         }
-        QUICK_PLACES.filter { saved.at(it.point) == null }.forEach { place ->
-            Chip(place.name, place == cityHere, onClick = { onPick(place.point) })
+        others.forEach { place ->
+            Chip(place.label, place == recentHere, R.drawable.ic_recent, { onRecent(place) }, "Save or forget") { onPick(place.point) }
+        }
+        QUICK_PLACES.filter { saved.at(it.point) == null && others.at(it.point) == null }.forEach { place ->
+            Chip(place.name, place == cityHere) { onPick(place.point) }
         }
     }
 }
@@ -120,7 +127,14 @@ private fun AddChip(onClick: () -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Chip(label: String, on: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)? = null) {
+internal fun Chip(
+    label: String,
+    on: Boolean,
+    icon: Int? = null,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
+    onClick: () -> Unit,
+) {
     val sky = LocalSky.current
     val haptics = LocalHapticFeedback.current
     val content = if (on) sky.onAction else sky.onSheet
@@ -131,7 +145,7 @@ private fun Chip(label: String, on: Boolean, onClick: () -> Unit, onLongClick: (
             .semantics { selected = on }
             .combinedClickable(
                 role = Role.Button,
-                onLongClickLabel = if (onLongClick != null) "Rename or remove" else null,
+                onLongClickLabel = longClickLabel,
                 onLongClick = onLongClick?.let { { haptics.performHapticFeedback(HapticFeedbackType.LongPress); it() } },
                 onClick = onClick,
             )
@@ -140,8 +154,8 @@ private fun Chip(label: String, on: Boolean, onClick: () -> Unit, onLongClick: (
         Arrangement.spacedBy(6.dp),
         Alignment.CenterVertically,
     ) {
-        if (onLongClick != null) {
-            Icon(painterResource(R.drawable.ic_bookmark_filled), null, Modifier.size(16.dp), content)
+        if (icon != null) {
+            Icon(painterResource(icon), null, Modifier.size(16.dp), content)
         }
         Text(
             label, Modifier.widthIn(max = 220.dp), content,
@@ -173,6 +187,22 @@ fun EditPlaceDialog(place: SavedPlace, onRename: (String) -> Unit, onRemove: () 
         confirmButton = { TextButton({ onRename(name) }) { Text("Save") } },
         dismissButton = {
             TextButton(onRemove, colors = ButtonDefaults.textButtonColors(contentColor = sky.error)) { Text("Remove") }
+            TextButton(onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+@Composable
+fun RecentPlaceDialog(place: SavedPlace, onSave: () -> Unit, onForget: () -> Unit, onDismiss: () -> Unit) {
+    val sky = LocalSky.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = sky.sheet, titleContentColor = sky.onSheet, textContentColor = sky.onSheetMuted,
+        title = { Text(place.label, style = MaterialTheme.typography.titleLarge) },
+        text = { Text("You went here recently. Save it to keep it, or take it off the list.", style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = { TextButton(onSave) { Text("Save") } },
+        dismissButton = {
+            TextButton(onForget, colors = ButtonDefaults.textButtonColors(contentColor = sky.error)) { Text("Forget it") }
             TextButton(onDismiss) { Text("Cancel") }
         },
     )
