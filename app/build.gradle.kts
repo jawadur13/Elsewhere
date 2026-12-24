@@ -1,8 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// The signing key is kept outside the project. Without it, builds use the standard debug key.
+val signingFile = providers.environmentVariable("ELSEWHERE_SIGNING").orNull?.let(::file)?.takeIf { it.exists() }
 
 android {
     namespace = "com.elsewhere.app"
@@ -11,8 +16,20 @@ android {
         applicationId = "com.elsewhere.app"
         minSdk = 31
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
+    }
+    signingConfigs {
+        if (signingFile != null) create("elsewhere") {
+            val signing = Properties().apply { signingFile.inputStream().use(::load) }
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("keyPassword")
+        }
+    }
+    buildTypes.configureEach {
+        signingConfig = signingConfigs.findByName("elsewhere") ?: signingConfigs.getByName("debug")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,6 +37,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    lint { checkReleaseBuilds = false } // Lint is a large separate download that isn't installed here.
 }
 
 dependencies {

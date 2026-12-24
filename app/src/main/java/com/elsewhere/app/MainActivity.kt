@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,12 +29,15 @@ import com.elsewhere.app.settings.ManagedSetting
 import com.elsewhere.app.settings.createSettingsController
 import com.elsewhere.app.ui.HomeScreen
 import com.elsewhere.app.ui.Notice
+import com.elsewhere.app.update.UpdateState
+import com.elsewhere.app.update.Updater
 
 class MainActivity : ComponentActivity() {
     private enum class Block { NO_LOCATION, NOT_MOCK_APP }
 
     private var saved by mutableStateOf(emptyList<SavedPlace>())
     private var block by mutableStateOf<Block?>(null)
+    private var installWhenReady = false
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (block != null) block = findBlock()
     }
@@ -48,9 +52,17 @@ class MainActivity : ComponentActivity() {
         saved = store.load()
         setContent {
             val session by MockService.state.collectAsState()
+            val update by Updater.state.collectAsState()
+            LaunchedEffect(update) {
+                if (installWhenReady && update is UpdateState.Ready && !session.running) installUpdate()
+            }
             HomeScreen(
                 session = session,
                 notice = notice(session),
+                update = update,
+                onUpdate = { installWhenReady = true; Updater.download(this) },
+                onInstallUpdate = ::installUpdate,
+                onUpdateLater = Updater::later,
                 saved = saved,
                 onSavedChange = { saved = it; store.save(it) },
                 locate = ::locate,
@@ -61,9 +73,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        Updater.check(this)
+    }
+
     override fun onResume() {
         super.onResume()
         if (block != null) block = findBlock() // The user may have just fixed it in Settings.
+    }
+
+    /** Installing closes the app, so it's only offered while the fake location is off. */
+    private fun installUpdate() {
+        installWhenReady = false
+        Updater.install(this)
     }
 
     private fun start(point: GeoPoint, stableMode: Boolean) {

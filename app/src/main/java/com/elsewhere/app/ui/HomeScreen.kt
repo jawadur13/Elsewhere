@@ -67,6 +67,7 @@ import com.elsewhere.app.core.titleOf
 import com.elsewhere.app.mock.SessionState
 import com.elsewhere.app.places.Located
 import com.elsewhere.app.settings.ManagedSetting
+import com.elsewhere.app.update.UpdateState
 import java.time.Instant
 import kotlinx.coroutines.delay
 
@@ -77,6 +78,10 @@ data class Notice(val title: String, val detail: String, val action: String, val
 fun HomeScreen(
     session: SessionState,
     notice: Notice?,
+    update: UpdateState,
+    onUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
+    onUpdateLater: () -> Unit,
     saved: List<SavedPlace>,
     onSavedChange: (List<SavedPlace>) -> Unit,
     locate: suspend () -> Located,
@@ -118,7 +123,8 @@ fun HomeScreen(
         )
         BoxWithConstraints(Modifier.fillMaxSize().background(sky.sheet).imePadding()) {
             // Small screens, landscape, an open keyboard and notices scroll instead of squeezing the sky.
-            val compact = maxHeight < 680.dp || (picking && notice != null)
+            val offerUpdate = !session.running && notice == null && update != UpdateState.None
+            val compact = maxHeight < 680.dp || (picking && notice != null) || offerUpdate
             val scroll = rememberScrollState()
             // Always scrollable: adding the scroll only when the keyboard opens cuts the text box off from
             // key events, so backspace stops working.
@@ -149,6 +155,7 @@ fun HomeScreen(
                     ) {
                         if (picking) {
                             if (notice != null) NoticeCard(notice)
+                            if (offerUpdate) UpdateCard(update, onUpdate, onInstallUpdate, onUpdateLater)
                             Picker(
                                 saved = saved,
                                 onAdd = { addOpen = true },
@@ -303,7 +310,7 @@ private fun NoticeCard(notice: Notice) {
 }
 
 @Composable
-private fun Label(title: String, detail: String, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth()) {
+internal fun Label(title: String, detail: String, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth()) {
     Text(title, color = LocalSky.current.onSheet, style = MaterialTheme.typography.titleMedium)
     Text(detail, color = LocalSky.current.onSheetMuted, style = MaterialTheme.typography.bodyMedium)
 }
