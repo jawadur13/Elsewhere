@@ -2,7 +2,7 @@
 
 An Android app that sets your phone's location to anywhere you choose, for testing apps and for privacy.
 
-**[Download Elsewhere.apk](https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk)** (version 0.4, 23 MB, Android 12 or newer)
+**[Download Elsewhere.apk](https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk)** (version 0.5, 19 MB, Android 12 or newer)
 
 This is an early test build. It has only been tried on one phone, a Redmi Note 11 Pro+ 5G with Android 13.
 
@@ -14,7 +14,7 @@ This is an early test build. It has only been tried on one phone, a Redmi Note 1
 - Stops from the app or from its notification.
 - Has an optional **Extra stable mode** that pauses Wi-Fi and Bluetooth scanning until you stop.
 
-Saved places stay on your phone. The app doesn't have permission to use the internet.
+Saved places stay on your phone. The app uses the internet only to look for a new version on GitHub and to download it when you tap **Update**.
 
 ## Install
 
@@ -30,6 +30,12 @@ Saved places stay on your phone. The app doesn't have permission to use the inte
 3. Tap **Stop** to go back to your real location.
 
 To rename or remove a saved place, press and hold it.
+
+### Updates
+
+When a new version is out, Elsewhere shows it on its main screen while the fake location is off. Tap **Update**, then confirm on Android's install screen. The first time, Android also asks you to let Elsewhere install apps. Your saved places stay.
+
+Version 0.4 can't update itself, and 0.5 is signed with a new key. If you have 0.4, uninstall it first and then install 0.5. That deletes the places you saved in 0.4.
 
 ### Extra stable mode (optional)
 
