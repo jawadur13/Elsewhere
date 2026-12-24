@@ -71,11 +71,12 @@
 <main id="main">
 <section class="places" id="places">
   <div class="wrap opener">
-    <h2 data-reveal>Pick any place on&nbsp;Earth</h2>
-    <div class="two">
-      <p data-reveal>Search by name, slide the map under the pin, or type coordinates. Save the spots you use most and they’re one tap away. The last 20 are kept for you.</p>
+    <div class="opener-text">
+      <h2 data-reveal>Pick any place on&nbsp;Earth</h2>
+      <p class="lead" data-reveal>Search by name, slide the map under the pin, or type coordinates. Save the spots you use most and they’re one tap away. The last 20 are kept for you.</p>
       <p data-reveal>These ten cities are built in. <span class="js-only">Right now, the ones up top are in daylight and the ones below are in the dark. Tap one and this page takes on its sky, the way the app does.</span></p>
     </div>
+    <img class="screen" data-reveal src="/img/app-pick.webp" width="720" height="1453" loading="lazy" alt="The map in Elsewhere, with a pin on the Louvre in Paris. Below it: Paris, 48.8606, 2.3376. Move the map to change it. The button says Use this place.">
   </div>
   <div class="globe" id="globe">
     <div class="half light"><h3>In daylight now</h3><ul class="discs" id="light">
@@ -99,12 +100,13 @@
     <h2 data-reveal>Or send it for a&nbsp;walk</h2>
     <p data-reveal>Tap dots on the map, choose a speed, and your phone moves from one to the next in straight lines. Pause whenever you like, or let it turn back at the end and keep going.</p>
   </div>
+  <div class="route-row">
   <figure class="route" id="route" data-reveal>
     <picture>
-      <source media="(max-width: 47.99em)" srcset="/img/route-tall.webp" width="800" height="900">
-      <img src="/img/route-wide.webp" width="1800" height="760" loading="lazy" alt="A map of Paris with a route from the Eiffel Tower, past the Place de la Concorde and the Louvre, to Notre-Dame">
+      <source media="(max-width: 63.99em)" srcset="/img/route-tall.webp" width="800" height="900">
+      <img src="/img/route-side.webp" width="1650" height="1000" loading="lazy" alt="A map of Paris with a route from the Eiffel Tower, past the Place de la Concorde and the Louvre, to Notre-Dame">
     </picture>
-    <svg class="wide" viewBox="0 0 1800 760" aria-hidden="true"><path class="track" d="M140 421 784 156 1151 325 1477 618"/><g class="dots"><circle cx="140" cy="421" r="13"/><circle cx="784" cy="156" r="13"/><circle cx="1151" cy="325" r="13"/><circle cx="1477" cy="618" r="13"/></g><circle class="mover" cx="1151" cy="325" r="30"/></svg>
+    <svg class="wide" viewBox="0 0 1650 1000" aria-hidden="true"><path class="track" d="M197 531 802 283 1147 441 1453 717"/><g class="dots"><circle cx="197" cy="531" r="13"/><circle cx="802" cy="283" r="13"/><circle cx="1147" cy="441" r="13"/><circle cx="1453" cy="717" r="13"/></g><circle class="mover" cx="1147" cy="441" r="30"/></svg>
     <svg class="tall" viewBox="0 0 800 900" aria-hidden="true"><path class="track" d="M82 464 389 338 563 419 718 558"/><g class="dots"><circle cx="82" cy="464" r="13"/><circle cx="389" cy="338" r="13"/><circle cx="563" cy="419" r="13"/><circle cx="718" cy="558" r="13"/></g><circle class="mover" cx="563" cy="419" r="30"/></svg>
   </figure>
   <div class="speeds" data-reveal>
@@ -115,6 +117,8 @@
       <button type="button" data-kmh="40" aria-pressed="false">Car</button>
     </div>
     <p class="lead" id="routeline" aria-live="polite">4.7&nbsp;km at 5&nbsp;km/h, about 56&nbsp;min</p>
+  </div>
+  <img class="screen" data-reveal src="/img/app-route.webp" width="720" height="1453" loading="lazy" alt="Making a route in Elsewhere. Six dots joined by lines cross the Seine in Paris. Below the map: 2.8 km, about 34 min, buttons for Walk, Run, Bike and Car, a speed slider, a Keep going switch and Start moving.">
   </div>
 </section>
 

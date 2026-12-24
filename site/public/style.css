@@ -107,7 +107,10 @@ section { scroll-margin-top: 0; }
 .skyline { font-size: var(--lead); line-height: 1.35; font-weight: 600; margin-bottom: 1rem; }
 
 .opener { padding-block: var(--section) clamp(2.5rem, 5vw, 4.5rem); }
-.two { display: grid; gap: 1.25rem var(--gutter); margin-top: 1.75rem; }
+.opener { display: grid; gap: 3rem calc(var(--gutter) * 2); }
+.opener-text p { margin-top: 1.5rem; }
+/* The app's own light screens. The frame keeps them apart from a page of the same colour. */
+.screen { width: min(100%, 18rem); justify-self: center; border: .5rem solid var(--ink); border-radius: 2.25rem; }
 
 /* Every city at the height its sun has right now. The colours here never change: light above, dark below. */
 .half { position: relative; padding: 2rem var(--margin); }
@@ -124,14 +127,16 @@ section { scroll-margin-top: 0; }
 
 .routes { padding-block: var(--section); }
 .route-top { display: grid; gap: 1.5rem var(--gutter); }
-.route { position: relative; margin-top: clamp(2rem, 4vw, 3.5rem); border-radius: 11rem; overflow: clip; }
+.route-row { display: grid; gap: 1.5rem var(--gutter); margin-top: clamp(2rem, 4vw, 3.5rem); }
+.route-row .screen { margin-top: 1.5rem; }
+.route { position: relative; border-radius: 11rem; overflow: clip; }
 .route img { width: 100%; }
 .route svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .route .wide { display: none; }
 .track { fill: none; stroke: #0d2a40; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .dots circle { fill: #ffc83d; stroke: #0d2a40; stroke-width: 6; }
 .mover { fill: #ffc83d; stroke: #0d2a40; stroke-width: 8; }
-.speeds { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.5rem; }
+.speeds { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .speeds .lead { font-weight: 600; }
 
 .on { background: var(--disc); color: var(--on-disc); }
@@ -180,10 +185,14 @@ section { scroll-margin-top: 0; }
 @media (min-width: 48em) {
   :root { --display: clamp(3.25rem, 6.1vw, 8rem); }
   .hero-grid { grid-template-columns: 7fr 4fr; column-gap: calc(var(--gutter) * 2); align-items: end; }
-  .two, .route-top, .answers { grid-template-columns: 1fr 1fr; }
+  .route-top, .answers { grid-template-columns: 1fr 1fr; }
   .route-top { align-items: end; }
   .route { border-radius: 50vw; }
-  .route .wide { display: block; } .route .tall { display: none; }
+  .opener { grid-template-columns: 1fr clamp(15rem, 24vw, 24rem); align-items: center; }
+  /* The map and the phone share the row in the proportions of the two pictures, so they end up the same height. */
+  .route-row { grid-template-columns: .889fr .496fr; align-items: center; }
+  .route-row .speeds { grid-area: 2 / 1 / auto / -1; }
+  .screen, .route-row .screen { width: 100%; margin-top: 0; border-radius: clamp(2rem, 2.9vw, 3.25rem); }
   .discs { grid-template-columns: repeat(5, 1fr); gap: 2rem 1.5rem; }
   .on-grid { grid-template-columns: 5fr 6fr; align-items: center; }
   .setup { grid-template-columns: 5fr 7fr; align-items: start; }
@@ -193,6 +202,8 @@ section { scroll-margin-top: 0; }
 }
 /* Wide enough to hang every city at its own height without the names running into each other. */
 @media (min-width: 64em) {
+  .route-row { grid-template-columns: 1.65fr .496fr; }
+  .route .wide { display: block; } .route .tall { display: none; }
   .js .half { height: clamp(21rem, 30vw, 27rem); padding-block: 0; }
   .js .half h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .js .half::before { content: ""; position: absolute; inset-inline: 0; height: 34%; }
