@@ -3,19 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elsewhere, a fake location app for Android</title>
-<meta name="description" content="A free, open source Android app that gives your phone a location you choose. Pick a place or follow a route. No root, no ads, no account.">
+<title>Elsewhere: free fake GPS location app for Android</title>
+<meta name="description" content="A free, open source mock location app for Android. Set a fake GPS location anywhere on Earth, or follow a route. No root, no ads, no account.">
 <link rel="canonical" href="https://elsewhere.jawadurrafid.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Elsewhere, a fake location app for Android">
+<meta property="og:site_name" content="Elsewhere">
+<meta property="og:title" content="Elsewhere: free fake GPS location app for Android">
 <meta property="og:description" content="Give your phone a location you choose. Free and open source, with no root, ads or account.">
 <meta property="og:url" content="https://elsewhere.jawadurrafid.com/">
 <meta property="og:image" content="https://elsewhere.jawadurrafid.com/img/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Elsewhere, the Android app that tells your phone it’s somewhere else">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8ccbea">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://elsewhere.jawadurrafid.com/#site","name":"Elsewhere","url":"https://elsewhere.jawadurrafid.com/","inLanguage":"en"},{"@type":"MobileApplication","@id":"https://elsewhere.jawadurrafid.com/#app","name":"Elsewhere","alternateName":"Elsewhere: fake GPS location","description":"A free, open source mock location app for Android. Set a fake GPS location anywhere on Earth, or follow a route. No root, no ads, no account.","url":"https://elsewhere.jawadurrafid.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 12 or newer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk","license":"https://github.com/jawadur13/Elsewhere/blob/main/LICENSE","image":"https://elsewhere.jawadurrafid.com/img/share.png","screenshot":["https://elsewhere.jawadurrafid.com/img/app-on.webp","https://elsewhere.jawadurrafid.com/img/app-pick.webp","https://elsewhere.jawadurrafid.com/img/app-route.webp"],"sameAs":"https://github.com/jawadur13/Elsewhere"}]}</script>
 <link rel="preload" href="/fonts/gabarito-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js"></script>
@@ -43,7 +46,7 @@
     <div class="wrap hero-grid">
       <div>
         <h1 class="lines"><span class="line"><span data-line>Your phone thinks</span></span> <span class="line"><span data-line>you’re in&nbsp;<span id="place">Tokyo</span></span></span></h1>
-        <p class="lead" data-load>Elsewhere is a free Android app that gives your phone a location you choose, for testing apps and for privacy.</p>
+        <p class="lead" data-load>Elsewhere is a free fake GPS app for Android. It gives your phone a location you choose, for testing apps and for privacy.</p>
         <div class="get" data-load>
           <a class="button" href="https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk">Download the app</a>
           <p>12&nbsp;MB, for Android&nbsp;12 or newer</p>
@@ -169,11 +172,13 @@
   <div class="wrap">
     <h2 data-reveal>Good to know</h2>
     <div class="answers">
+      <div data-reveal><h3>Do I need root?</h3><p>No. Android has its own setting for mock location apps, and Elsewhere uses that. A normal phone is fine.</p></div>
       <div data-reveal><h3>Can apps tell it’s fake?</h3><p>Yes. Android marks the location as a mock one, and Elsewhere doesn’t hide that. Some apps may refuse to work.</p></div>
       <div data-reveal><h3>Does it change my IP address?</h3><p>No. It isn’t a VPN, so websites can still guess your area from your internet connection.</p></div>
       <div data-reveal><h3>Which phones does it work on?</h3><p>Android 12 or newer. It’s an early version, tried so far on one phone: a Redmi Note 11 Pro+ 5G with Android 13. If something breaks on yours, <a href="https://github.com/jawadur13/Elsewhere/issues/new/choose">tell us on GitHub</a>.</p></div>
       <div data-reveal><h3>What does it send, and where?</h3><p>Your saved places stay on your phone. The map comes from OpenFreeMap, which sees the area you look at. Search uses OpenStreetMap’s Nominatim, which sees what you type. New versions come from GitHub. Each of them can see your IP address.</p></div>
       <div data-reveal><h3>What about Google Maps Timeline?</h3><p>Timeline and location sharing may record or show the fake place. Pause them first if that matters to you.</p></div>
+      <div data-reveal><h3>Why does my location jump back?</h3><p>Your phone can also work out where you are from Wi-Fi and Bluetooth, and that can win over the fake GPS. Try turning off Google Location Accuracy in your phone’s location settings.</p></div>
       <div data-reveal><h3>My real location hasn’t come back</h3><p>This can happen if your phone closes Elsewhere while it’s on. Open the app, press Start, then Stop.</p></div>
       <div data-reveal><h3>What does it cost?</h3><p>Nothing. There are no ads and no account, and the code is open for anyone to read, change and share.</p></div>
       <div data-reveal><h3>How do I get updates?</h3><p>Elsewhere tells you when a new version is out. Tap Update and confirm. Your saved places stay.</p></div>

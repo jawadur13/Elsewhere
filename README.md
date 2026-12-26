@@ -1,6 +1,6 @@
 # Elsewhere
 
-An Android app that sets your phone's location to anywhere you choose, for testing apps and for privacy.
+A free, open source fake GPS (mock location) app for Android. It sets your phone's location to anywhere you choose, for testing apps and for privacy.
 
 **[Download Elsewhere.apk](https://github.com/jawadur13/Elsewhere/releases/latest/download/Elsewhere.apk)** (version 0.6, 12 MB, Android 12 or newer)
 
